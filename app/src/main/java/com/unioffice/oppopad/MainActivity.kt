@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
         "Sriracha (ศรีราชา)",
         "มาตรฐานระบบ (Default)"
     )
-    private lateinit var loadedFonts: List<Typeface?>
+    private lateinit var loadedFonts: List<Typeface>
 
     private var alignIndex = 0
     private var numberCounter = 1
@@ -218,3 +218,5 @@ class MainActivity : AppCompatActivity() {
             if (start >= 0 && end > start) {
                 etDocument.text.setSpan(spanFactory(), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             } else {
+                Toast.makeText(this, "กรุณาลากคลุมดำข้อความที่ต้องการจัดรูปแบบก่อนครับ", Toast.LENGTH_SHORT).show()
+            }
