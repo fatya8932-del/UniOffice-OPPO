@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity() {
         val stylusCanvas = findViewById<StylusCanvasView>(R.id.stylusCanvas)
         val documentContainer = findViewById<FrameLayout>(R.id.documentContainer)
 
-        etDocument.typeface = loadedFonts[0]
+        etDocument.typeface = loadedFonts.first()
         btnFontFamily.text = "ฟอนต์: TH Sarabun ▼"
         stylusCanvas.isDrawingEnabled = false
 
@@ -219,4 +219,3 @@ class MainActivity : AppCompatActivity() {
                 etDocument.text.setSpan(spanFactory(), start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
             } else {
                 Toast.makeText(this, "กรุณาลากคลุมดำข้อความที่ต้องการจัดรูปแบบก่อนครับ", Toast.LENGTH_SHORT).show()
-            }
