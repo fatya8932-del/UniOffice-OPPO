@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>UniOffice-OPPO Pro 2019</title>
 <link rel="stylesheet" href="fonts.css">
-ห
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="mode-word">
@@ -38,7 +37,7 @@
         <button type="button" class="tool" onclick="doRedo()">↪️ Redo</button>
       </div>
       <div class="tool-group only-word only-ppt">
-        <select class="tool" onchange="execCmd('fontName', this.value)">
+        <select class="tool" id="font-family-select" onchange="execCmd('fontName', this.value)">
           <option value="Sarabun">1. Sarabun (สารบรรณ)</option>
           <option value="Prompt">2. Prompt (พร้อม)</option>
           <option value="Kanit">3. Kanit (คณิต)</option>
@@ -47,13 +46,13 @@
           <option value="IBM Plex Sans Thai">6. IBM Plex Sans Thai</option>
           <option value="Anuphan">7. Anuphan (อนุพันธ์)</option>
           <option value="Mitr">8. Mitr (มิตร)</option>
-          <option value="Athiti">9. Athiti (อทิตย์)</option>
-          <option value="Pridi">10. Pridi (ปรีดี)</option>
-          <option value="Taviraj">11. Taviraj (ทวิราช)</option>
-          <option value="Krub">12. Krub (ครับ)</option>
-          <option value="Chakra Petch">13. Chakra Petch (จักรเพชร)</option>
-          <option value="Mali">14. Mali (มะลิ - ลายมือ)</option>
-          <option value="Itim">15. Itim (ไอติม - ลายมือ)</option>
+          <option value="Bai Jamjuree">9. Bai Jamjuree (ใบจามจุรี)</option>
+          <option value="Chakra Petch">10. Chakra Petch (จักรเพชร)</option>
+          <option value="Charmonman">11. Charmonman (ชามนต์)</option>
+          <option value="Mali">12. Mali (มะลิ - ลายมือ)</option>
+          <option value="Sriracha">13. Sriracha (ศรีราชา)</option>
+          <option value="Just Another Hand">14. Just Another Hand</option>
+          <option value="Playwrite AU SA Guides">15. Playwrite AU SA Guides</option>
         </select>
         <select class="tool" onchange="execCmd('fontSize', this.value)">
           <option value="3">12pt</option><option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option>
@@ -146,3 +145,13 @@
     </div>
 
     <div id="ppt-workspace">
+      <div class="ppt-slide active-slide" id="slide-1">
+        <div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">คลิกเพื่อเพิ่มชื่อเรื่อง (UniOffice-OPPO)</div>
+        <div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()">• คลิกเพื่อพิมพ์เนื้อหาสไลด์<br>• รองรับการเปลี่ยนฟอนต์ภาษาไทยทั้ง 15 แบบ</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
