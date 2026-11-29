@@ -1,10 +1,24 @@
 if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
 }
 
 var currentApp = 'WORD', currentMode = 'TEXT', penTool = 'PEN';
 var activeWordTable = null, selectedExcelCell = null;
 var inkUndoStack = [], inkRedoStack = [];
+var savedSelectionRange = null;
+
+// บันทึกตำแหน่งข้อความที่คลุมดำหรือเคอร์เซอร์ไว้เสมอ (แก้ปัญหาแตะ Dropdown บนแท็บเล็ตแล้วหลุด)
+document.addEventListener('selectionchange', function() {
+  var sel = window.getSelection();
+  if (sel && sel.rangeCount > 0) {
+    var range = sel.getRangeAt(0);
+    var container = range.commonAncestorContainer;
+    var node = container.nodeType === 3 ? container.parentNode : container;
+    if (node && node.closest && (node.closest('.doc-body') || node.closest('.ppt-slide') || node.closest('.header-area') || node.closest('.footer-area'))) {
+      savedSelectionRange = range.cloneRange();
+    }
+  }
+});
 
 function toggleRibbon() {
   var ribbon = document.getElementById('main-ribbon');
@@ -72,8 +86,8 @@ function initAllCanvases() {
 
     function getPos(e) {
       var rect = canvas.getBoundingClientRect();
-      var cx = e.touches && e.touches.length > 0 ? e.touches.clientX : e.clientX;
-      var cy = e.touches && e.touches.length > 0 ? e.touches.clientY : e.clientY;
+      var cx = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+      var cy = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
       return { x: cx - rect.left, y: cy - rect.top };
     }
 
@@ -147,7 +161,7 @@ function drawShape(c, type, x1, y1, x2, y2) {
 }
 
 function loadPdfDocument(event) {
-  var file = event.target.files;
+  var file = event.target.files[0];
   if (!file || !window.pdfjsLib) return alert('ไม่สามารถโหลดตัวอ่าน PDF ได้');
   switchApp('WORD');
   var reader = new FileReader();
@@ -248,7 +262,40 @@ function restoreCanvasData(canvas, dataUrl) {
   img.src = dataUrl;
 }
 
-function execCmd(cmd, val) { if (currentMode !== 'PEN') { document.execCommand(cmd, false, val || null); triggerAutoSave(); } }
+function execCmd(cmd, val) {
+  if (currentMode === 'PEN') return;
+
+  if (savedSelectionRange) {
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedSelectionRange);
+  }
+
+  document.execCommand('styleWithCSS', false, true);
+
+  if (cmd === 'fontName' && val) {
+    var selNow = window.getSelection();
+    if (selNow && !selNow.isCollapsed) {
+      document.execCommand('fontName', false, val);
+    } else {
+      if (currentApp === 'WORD') {
+        document.querySelectorAll('.doc-body, .header-area, .footer-area').forEach(function(el) {
+          el.style.fontFamily = "'" + val + "', sans-serif";
+        });
+      } else if (currentApp === 'PPT') {
+        document.querySelectorAll('.ppt-title, .ppt-content').forEach(function(el) {
+          el.style.fontFamily = "'" + val + "', sans-serif";
+        });
+      }
+      document.execCommand('fontName', false, val);
+    }
+  } else {
+    document.execCommand(cmd, false, val || null);
+  }
+
+  triggerAutoSave();
+}
+
 function changeLineHeight(lh) { document.querySelectorAll('.doc-body').forEach(function(el) { el.style.lineHeight = lh; }); triggerAutoSave(); }
 function changePaperStyle(styleClass) {
   document.querySelectorAll('.a4-page').forEach(function(p) {
@@ -378,16 +425,19 @@ function restoreAllData(data) {
   if (data.excelHTML) document.getElementById('main-excel-table').innerHTML = data.excelHTML;
   if (data.pptHTML) document.getElementById('ppt-workspace').innerHTML = data.pptHTML;
 }
+
 function exportProjectFile() {
   var jsonStr = JSON.stringify(collectAllData());
   if (window.AndroidBridge && window.AndroidBridge.saveCustomFile) window.AndroidBridge.saveCustomFile(jsonStr, 'unioffice', false);
 }
+
 function importProjectFile(event) {
   var file = event.target.files[0]; if (!file) return;
   var reader = new FileReader();
   reader.onload = function(e) { try { restoreAllData(JSON.parse(e.target.result)); triggerAutoSave(); alert('✅ เปิดไฟล์งานสำเร็จ'); } catch (err) { alert('❌ รูปแบบไฟล์ไม่ถูกต้อง'); } };
   reader.readAsText(file);
 }
+
 function printDoc() { if (window.AndroidBridge) window.AndroidBridge.printDocument(); else window.print(); }
 
 window.addEventListener('load', function() {
