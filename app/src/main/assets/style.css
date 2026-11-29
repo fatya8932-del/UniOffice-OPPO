@@ -1,48 +1,387 @@
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; padding: 0; font-family: sans-serif; background: #e1dfdd; display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
-.app-tabs { background: #f3f2f1; border-bottom: 1px solid #c8c6c4; padding: 5px 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
-.suite-group, .file-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.tab-btn { border: 1px solid #c8c6c4; background: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
-.tab-btn.word.active { background: #2b579a; color: white; border-color: #2b579a; }
-.tab-btn.excel.active { background: #217346; color: white; border-color: #217346; }
-.tab-btn.ppt.active { background: #b7472a; color: white; border-color: #b7472a; }
-.ribbon { background: #faf9f8; border-bottom: 1px solid #d2d0ce; padding: 5px 8px; display: flex; flex-direction: column; gap: 5px; user-select: none; width: 100%; }
-.ribbon.collapsed { display: none !important; }
-.ribbon-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.tool-group { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; padding-right: 6px; border-right: 1px solid #d2d0ce; }
-.tool-group:last-child { border-right: none; }
-button.tool, select.tool { background: white; border: 1px solid #c8c6c4; border-radius: 4px; padding: 4px 7px; font-size: 12px; color: #323130; }
-button.tool.active-tool { background: #ffe699; border-color: #d69d00; font-weight: bold; }
-input[type="color"] { width: 26px; height: 26px; border: none; padding: 0; background: none; }
-.only-word, .only-excel, .only-ppt { display: none; }
-body.mode-word .only-word { display: flex; }
-body.mode-excel .only-excel { display: flex; }
-body.mode-ppt .only-ppt { display: flex; }
-.workspace { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px; display: flex; flex-direction: column; align-items: center; }
-#word-workspace { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.a4-page { position: relative; width: 100%; max-width: 794px; min-height: 1050px; background: white; box-shadow: 0 4px 14px rgba(0,0,0,0.18); display: flex; flex-direction: column; justify-content: space-between; padding: 24px 28px; }
-.paper-ruled { background-image: linear-gradient(#cfd8dc 1px, transparent 1px); background-size: 100% 32px; }
-.paper-grid { background-image: linear-gradient(#e0e0e0 1px, transparent 1px), linear-gradient(90deg, #e0e0e0 1px, transparent 1px); background-size: 28px 28px; }
-.header-area, .footer-area { border: 1px dashed #ccc; padding: 5px 8px; min-height: 30px; font-size: 12px; color: #605e5c; outline: none; background: rgba(255,255,255,0.85); z-index: 2; }
-.doc-body { flex: 1; margin: 12px 0; outline: none; font-size: 16px; line-height: 32px; color: #000; z-index: 2; }
-.doc-body img { max-width: 100%; height: auto; border: 1px dashed #2b579a; margin: 4px 0; }
-.doc-body table.word-table { width: 100%; border-collapse: collapse; margin: 8px 0; background: white; }
-.doc-body table.word-table td { border: 1px solid #605e5c; padding: 6px 8px; min-width: 50px; height: 28px; }
-.pdf-bg-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-.ink-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; touch-action: none; }
-.preview-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 11; pointer-events: none; }
-#excel-workspace { display: none; width: 100%; max-width: 900px; background: white; padding: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
-.formula-bar { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
-.formula-bar input { flex: 1; padding: 6px; border: 1px solid #217346; border-radius: 4px; font-size: 14px; }
-table.excel-sheet { width: 100%; border-collapse: collapse; }
-table.excel-sheet th { background: #e6f2ea; color: #217346; border: 1px solid #8a8886; padding: 6px; font-size: 13px; }
-table.excel-sheet td { border: 1px solid #c8c6c4; padding: 6px 8px; min-width: 65px; height: 30px; outline: none; }
-table.excel-sheet td:focus { border: 2px solid #217346; background: #f4fbf7; }
-#ppt-workspace { display: none; width: 100%; max-width: 850px; flex-direction: column; align-items: center; gap: 14px; }
-.ppt-slide { width: 100%; aspect-ratio: 16 / 9; background: white; box-shadow: 0 4px 16px rgba(0,0,0,0.2); padding: 32px 40px; display: flex; flex-direction: column; justify-content: center; border-left: 12px solid #b7472a; position: relative; }
-.ppt-title { font-size: 28px; font-weight: bold; color: #b7472a; outline: none; margin-bottom: 16px; border-bottom: 1px dashed #ddd; }
-.ppt-content { font-size: 18px; line-height: 1.6; outline: none; flex: 1; }
-.ppt-content img { max-height: 220px; width: auto; }
-.slideshow-active .app-tabs, .slideshow-active .ribbon { display: none !important; }
-.slideshow-active #ppt-workspace { max-width: 100%; justify-content: center; height: 100%; }
-@media print { .app-tabs, .ribbon { display: none !important; } .workspace { padding: 0; overflow: visible; } .a4-page { box-shadow: none; margin: 0; width: 100%; max-width: 100%; page-break-after: always; } .header-area, .footer-area { border: none; } }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --theme-color: #2b579a;
+  --theme-light: #e8eff7;
+  --ribbon-bg: #f3f2f1;
+  --border-color: #d2d0ce;
+}
+
+body.mode-word { --theme-color: #2b579a; --theme-light: #e8eff7; }
+body.mode-excel { --theme-color: #217346; --theme-light: #e6f4ea; }
+body.mode-ppt { --theme-color: #b7472a; --theme-light: #fbe9e7; }
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #e6e6e6;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.app-tabs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--theme-color);
+  color: #ffffff;
+  padding: 4px 10px 0 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+  transition: background-color 0.25s;
+}
+
+.suite-group, .file-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background-color: var(--ribbon-bg);
+  color: var(--theme-color);
+}
+
+.file-group .tool {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.file-group .tool:active {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.ribbon {
+  background-color: var(--ribbon-bg);
+  border-bottom: 1px solid var(--border-color);
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+  z-index: 20;
+}
+
+.ribbon.collapsed {
+  display: none;
+}
+
+.ribbon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  border-right: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.tool-group:last-child {
+  border-right: none;
+}
+
+.ribbon .tool {
+  background-color: #ffffff;
+  border: 1px solid #c8c6c4;
+  border-radius: 3px;
+  padding: 5px 8px;
+  font-size: 13px;
+  color: #201f1e;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.ribbon .tool:active {
+  background-color: var(--theme-light);
+  border-color: var(--theme-color);
+}
+
+.ribbon .tool.active-tool {
+  background-color: var(--theme-light);
+  border: 2px solid var(--theme-color);
+  color: var(--theme-color);
+  font-weight: bold;
+}
+
+body.mode-word .only-excel,
+body.mode-word .only-ppt { display: none !important; }
+body.mode-excel .only-word,
+body.mode-excel .only-ppt { display: none !important; }
+body.mode-ppt .only-word,
+body.mode-ppt .only-excel { display: none !important; }
+
+.workspace {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  -webkit-overflow-scrolling: touch;
+}
+
+.word-ruler {
+  width: 794px;
+  height: 22px;
+  background: #ffffff;
+  border: 1px solid #c8c6c4;
+  margin: 10px auto 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 56px;
+  font-size: 10px;
+  color: #605e5c;
+  background-image: repeating-linear-gradient(to right, #a19f9d 0, #a19f9d 1px, transparent 1px, transparent 37.8px);
+}
+
+#word-workspace {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 16px 40px 16px;
+  gap: 20px;
+  transform-origin: top center;
+}
+
+.a4-page {
+  width: 794px;
+  min-height: 1123px;
+  background-color: #ffffff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 56px;
+  transition: width 0.2s, padding 0.2s;
+}
+
+.a4-page.landscape {
+  width: 1123px;
+  min-height: 794px;
+}
+
+.a4-page.margin-narrow { padding: 28px; }
+.a4-page.margin-wide { padding: 84px; }
+
+.paper-ruled .doc-body {
+  background-image: linear-gradient(#cfd8dc 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+
+.paper-grid .doc-body {
+  background-image: linear-gradient(#e0e0e0 1px, transparent 1px), linear-gradient(90deg, #e0e0e0 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.header-area, .footer-area {
+  font-size: 12px;
+  color: #605e5c;
+  border-bottom: 1px dashed #edebe9;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  outline: none;
+  z-index: 3;
+  user-select: text;
+}
+
+.footer-area {
+  border-bottom: none;
+  border-top: 1px dashed #edebe9;
+  padding-top: 4px;
+  margin-top: auto;
+  margin-bottom: 0;
+  text-align: right;
+}
+
+.doc-body {
+  flex: 1;
+  font-size: 16px;
+  line-height: 32px;
+  color: #111111;
+  outline: none;
+  z-index: 3;
+  user-select: text;
+  word-wrap: break-word;
+}
+
+.word-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+}
+
+.word-table td {
+  border: 1px solid #8a8886;
+  padding: 6px 10px;
+  min-width: 60px;
+}
+
+.pdf-bg-canvas, .ink-canvas, .preview-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-bg-canvas { z-index: 1; pointer-events: none; }
+.ink-canvas { z-index: 4; pointer-events: none; touch-action: none; }
+.preview-canvas { z-index: 5; pointer-events: none; }
+
+#excel-workspace {
+  display: none;
+  padding: 10px;
+  background: #ffffff;
+  min-height: 100%;
+}
+
+.formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f2f1;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 8px;
+}
+
+#excel-fx-input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #8a8886;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.excel-sheet {
+  border-collapse: collapse;
+  width: 100%;
+  background: #ffffff;
+  user-select: text;
+}
+
+.excel-sheet th {
+  background-color: #f3f2f1;
+  border: 1px solid #c8c6c4;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: #323130;
+  min-width: 40px;
+}
+
+.excel-sheet td {
+  border: 1px solid #d2d0ce;
+  padding: 6px 10px;
+  min-width: 100px;
+  height: 32px;
+  font-size: 14px;
+  outline: none;
+}
+
+.excel-sheet td:focus {
+  border: 2px solid #217346;
+  background-color: #f4fbf7;
+}
+
+#ppt-workspace {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px;
+  gap: 24px;
+}
+
+.ppt-slide {
+  width: 860px;
+  max-width: 96%;
+  height: 484px;
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  padding: 48px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 10px solid #b7472a;
+  user-select: text;
+}
+
+.ppt-slide.theme-dark {
+  background: #1e293b;
+  color: #f8fafc;
+  border-left-color: #38bdf8;
+}
+
+.ppt-slide.theme-modern {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+  border-left-color: #2b579a;
+}
+
+.ppt-title {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  outline: none;
+  border-bottom: 2px solid rgba(183, 71, 42, 0.25);
+  padding-bottom: 8px;
+}
+
+.ppt-content {
+  font-size: 20px;
+  line-height: 1.6;
+  outline: none;
+  flex: 1;
+}
+
+body.slideshow-active .app-tabs,
+body.slideshow-active .ribbon {
+  display: none !important;
+}
+
+body.slideshow-active #ppt-workspace {
+  background: #000000;
+  padding: 10px;
+}
+
+@media print {
+  .app-tabs, .ribbon, .word-ruler { display: none !important; }
+  body, .workspace, #word-workspace {
+    background: #ffffff !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  .a4-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+  }
+}
