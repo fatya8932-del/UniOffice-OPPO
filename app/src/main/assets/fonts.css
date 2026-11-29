@@ -1,0 +1,5 @@
+@import url('https://googleapis.com');
+
+body, .doc-body, .ppt-title, .ppt-content {
+  font-family: 'Sarabun', sans-serif;
+}
