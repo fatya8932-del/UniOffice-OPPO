@@ -16,6 +16,9 @@ import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -111,7 +114,34 @@ class MainActivity : AppCompatActivity() {
         settings.cacheMode = WebSettings.LOAD_NO_CACHE
         webView.clearCache(true)
 
-        webView.webViewClient = WebViewClient()
+               webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url ?: return super.shouldInterceptRequest(view, request)
+                if (url.host == "unioffice.local") {
+                    val path = url.path?.removePrefix("/") ?: return null
+                    return try {
+                        val inputStream = assets.open(path)
+                        val mimeType = when {
+                            path.endsWith(".html", true) -> "text/html"
+                            path.endsWith(".css", true) -> "text/css"
+                            path.endsWith(".js", true) -> "application/javascript"
+                            path.endsWith(".ttf", true) -> "font/ttf"
+                            path.endsWith(".otf", true) -> "font/otf"
+                            else -> "application/octet-stream"
+                        }
+                        val headers = mapOf("Access-Control-Allow-Origin" to "*")
+                        WebResourceResponse(mimeType, "UTF-8", 200, "OK", headers, inputStream)
+                    } catch (e: Exception) {
+                        super.shouldInterceptRequest(view, request)
+                    }
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+        }
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 webView: WebView?,
@@ -152,7 +182,8 @@ class MainActivity : AppCompatActivity() {
         rootLayout.addView(webView)
         setContentView(rootLayout)
 
-        webView.loadUrl("file:///android_asset/office_editor.html")
+                webView.loadUrl("https://unioffice.local/office_editor.html")
+
     }
 
     @Deprecated("Deprecated in Java")
