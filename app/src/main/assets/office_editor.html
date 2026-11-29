@@ -13,28 +13,9 @@
     display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
   }
 
-  /* แถบหัวเรื่อง + ปุ่มสลับโหมดใหญ่พิเศษ */
-  .title-bar {
-    background: #2b579a; color: white;
-    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px;
-    justify-content: space-between; align-items: center;
-    font-size: 16px; font-weight: bold; width: 100%;
-  }
-  .mode-switch { display: flex; gap: 10px; }
-  .mode-btn {
-    border: 2px solid #ffffff; background: #1e3f72; color: white;
-    padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: bold;
-  }
-  .mode-btn.active {
-    background-color: #ffc000 !important;
-    color: #000000 !important;
-    border-color: #000000 !important;
-  }
-
-  /* แถบ Ribbon */
   .ribbon {
     background: #f3f2f1; border-bottom: 1px solid #d2d0ce;
-    padding: 6px 10px; display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
     user-select: none; width: 100%;
   }
   .ribbon-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -49,7 +30,6 @@
   }
   input[type="color"] { width: 30px; height: 30px; border: none; padding: 0; background: none; }
 
-  /* พื้นที่ทำงาน: ปรับขนาดให้พอดีกับหน้าจอ iPlay 70 และ OPPO Pad 5 อัตโนมัติ */
   .workspace {
     flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px;
     display: flex; justify-content: center; align-items: flex-start;
@@ -87,7 +67,7 @@
   }
 
   @media print {
-    .title-bar, .ribbon { display: none !important; }
+    .ribbon { display: none !important; }
     .workspace { padding: 0; overflow: visible; }
     .a4-page { box-shadow: none; margin: 0; width: 100%; max-width: 100%; }
     .header-area, .footer-area { border: none; }
@@ -95,14 +75,6 @@
 </style>
 </head>
 <body>
-
-  <div class="title-bar">
-    <span id="status-label">⌨️ โหมด: พิมพ์ข้อความ</span>
-    <div class="mode-switch">
-      <button type="button" id="btn-text-mode" class="mode-btn active" onclick="switchMode('TEXT')">⌨️ โหมดพิมพ์</button>
-      <button type="button" id="btn-pen-mode" class="mode-btn" onclick="switchMode('PEN')">🖊️ โหมดปากกา</button>
-    </div>
-  </div>
 
   <div class="ribbon">
     <div class="ribbon-row">
@@ -142,7 +114,7 @@
       </div>
       <div class="tool-group">
         <select class="tool" id="stylus-type">
-          <option value="UNIVERSAL">ปากกาทั่วไป (iPlay 70)</option>
+          <option value="UNIVERSAL" selected>ปากกาทั่วไป / นิ้ว (iPlay 70)</option>
           <option value="ACTIVE_PEN">OPPO Pencil (กันมือลั่น)</option>
         </select>
         <input type="color" id="pen-color" value="#005a9e">
@@ -177,16 +149,12 @@
   var footerBox = document.getElementById('footer-box');
   var canvas = document.getElementById('ink-canvas');
   var ctx = canvas.getContext('2d');
-  var btnText = document.getElementById('btn-text-mode');
-  var btnPen = document.getElementById('btn-pen-mode');
-  var statusLabel = document.getElementById('status-label');
 
   var inkHistory = [];
   var inkRedoStack = [];
   var isDrawing = false;
   var activeTable = null;
 
-  // ปรับขนาด Canvas ให้ตรงกับขนาดหน้ากระดาษจริงบนหน้าจอแท็บเล็ต
   function resizeCanvas() {
     var page = document.getElementById('a4-page');
     var tempImg = canvas.toDataURL();
@@ -203,31 +171,17 @@
   function switchMode(mode) {
     currentMode = mode;
     if (mode === 'PEN') {
-      btnText.classList.remove('active');
-      btnPen.classList.add('active');
-      statusLabel.innerText = '🖊️ โหมด: ปากกา (พร้อมเขียน)';
       if (document.activeElement) document.activeElement.blur();
       docBody.setAttribute('contenteditable', 'false');
       headerBox.setAttribute('contenteditable', 'false');
       footerBox.setAttribute('contenteditable', 'false');
       canvas.style.pointerEvents = 'auto';
     } else {
-      btnPen.classList.remove('active');
-      btnText.classList.add('active');
-      statusLabel.innerText = '⌨️ โหมด: พิมพ์ข้อความ';
       docBody.setAttribute('contenteditable', 'true');
       headerBox.setAttribute('contenteditable', 'true');
       footerBox.setAttribute('contenteditable', 'true');
       canvas.style.pointerEvents = 'none';
     }
-  }
-
-  function isAllowedPointer(e) {
-    var stylusType = document.getElementById('stylus-type').value;
-    if (stylusType === 'ACTIVE_PEN') {
-      return e.pointerType === 'pen';
-    }
-    return true;
   }
 
   function saveInkState() {
@@ -236,28 +190,245 @@
     inkRedoStack = [];
   }
 
-  canvas.addEventListener('pointerdown', function(e) {
-    if (currentMode !== 'PEN' || !isAllowedPointer(e)) return;
-    isDrawing = true;
+  function getPos(e) {
     var rect = canvas.getBoundingClientRect();
-    var x = e.clientX - rect.left;
-    var y = e.clientY - rect.top;
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
 
+  function startDraw(e) {
+    if (currentMode !== 'PEN') return;
+    var stylusType = document.getElementById('stylus-type').value;
+    if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
+
+    if (e.cancelable) e.preventDefault();
+    isDrawing = true;
+    var pos = getPos(e);
     ctx.beginPath();
-    ctx.moveTo(x, y);
+    ctx.moveTo(pos.x, pos.y);
     var baseSize = parseFloat(document.getElementById('pen-size').value);
     ctx.lineWidth = (e.pointerType === 'pen' && e.pressure > 0) ? baseSize * (e.pressure * 1.5) : baseSize;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = document.getElementById('pen-color').value;
-  });
+  }
 
-  canvas.addEventListener('pointermove', function(e) {
-    if (!isDrawing || !isAllowedPointer(e)) return;
-    var rect = canvas.getBoundingClientRect();
-    var x = e.clientX - rect.left;
-    var y = e.clientY - rect.top;
-    ctx.lineTo(x, y);
+  function moveDraw(e) {
+    if (!isDrawing) return;
+    var stylusType = document.getElementById('stylus-type').value;
+    if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
+
+    if (e.cancelable) e.preventDefault();
+    var pos = getPos(e);
+    ctx.lineTo(pos.x, pos.y);
     ctx.stroke();
+  }
+
+  function endDraw() {
+    if (isDrawing) {
+      isDrawing = false;
+      saveInkState();
+    }
+  }
+
+  // รองรับทั้ง Pointer Event (OPPO Pencil) และ Touch Event (iPlay 70)
+  canvas.addEventListener('pointerdown', startDraw);
+  canvas.addEventListener('pointermove', moveDraw);
+  canvas.addEventListener('pointerup', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', moveDraw, { passive: false });
+  canvas.addEventListener('touchend', endDraw);
+
+  function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    saveInkState();
+  }
+
+  function doUndo() {
+    if (currentMode === 'TEXT') {
+      document.execCommand('undo', false, null);
+    } else if (inkHistory.length > 1) {
+      inkRedoStack.push(inkHistory.pop());
+      restoreInk(inkHistory[inkHistory.length - 1]);
+    }
+  }
+
+  function doRedo() {
+    if (currentMode === 'TEXT') {
+      document.execCommand('redo', false, null);
+    } else if (inkRedoStack.length > 0) {
+      var nextState = inkRedoStack.pop();
+      inkHistory.push(nextState);
+      restoreInk(nextState);
+    }
+  }
+
+  function restoreInk(dataUrl) {
+    var img = new Image();
+    img.onload = function() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = dataUrl;
+  }
+
+  function execCmd(cmd, val) {
+    if (currentMode === 'PEN') return;
+    document.execCommand(cmd, false, val || null);
+  }
+
+  function insertPageNumber() {
+    if (currentMode === 'PEN') return;
+    document.execCommand('insertHTML', false, '<span style="font-weight:bold;"> [หน้า 1] </span>');
+  }
+
+  function printDoc() {
+    if (window.AndroidBridge) {
+      window.AndroidBridge.printDocument();
+    } else {
+      window.print();
+    }
+  }
+
+  function insertExcelTable() {
+    if (currentMode === 'PEN') return;
+    var tableHTML = '<table class="excel-table" onclick="activeTable=this">' +
+      '<tr><th>A</th><th>B</th><th>C</th></tr>' +
+      '<tr><td data-formula="">100</td><td data-formula="">200</td><td data-formula="=SUM(A1:B1)">300</td></tr>' +
+      '<tr><td data-formula="">50</td><td data-formula="">150</td><td data-formula="=A2+B2">200</td></tr>' +
+      '</table><p><br></p>';
+    document.execCommand('insertHTML', false, tableHTML);
+  }
+
+  docBody.addEventListener('click', function(e) {
+    var tbl = e.target.closest('table.excel-table');
+    if (tbl) activeTable = tbl;
   });
 
+  function addTableRow() {
+    if (!activeTable) return alert('กรุณาคลิกเลือกตารางก่อนครับ');
+    var cols = activeTable.rows[0].cells.length;
+    var row = activeTable.insertRow(-1);
+    for (var i = 0; i < cols; i++) {
+      var cell = row.insertCell(i);
+      cell.setAttribute('data-formula', '');
+    }
+  }
+
+  function delTableRow() {
+    if (!activeTable || activeTable.rows.length <= 2) return;
+    activeTable.deleteRow(-1);
+  }
+
+  function addTableCol() {
+    if (!activeTable) return alert('กรุณาคลิกเลือกตารางก่อนครับ');
+    var colIndex = activeTable.rows[0].cells.length;
+    var colLetter = String.fromCharCode(65 + colIndex);
+    for (var i = 0; i < activeTable.rows.length; i++) {
+      if (i === 0) {
+        var th = document.createElement('th');
+        th.innerText = colLetter;
+        activeTable.rows[i].appendChild(th);
+      } else {
+        var td = activeTable.rows[i].insertCell(-1);
+        td.setAttribute('data-formula', '');
+      }
+    }
+  }
+
+  function delTableCol() {
+    if (!activeTable || activeTable.rows[0].cells.length <= 1) return;
+    for (var i = 0; i < activeTable.rows.length; i++) {
+      activeTable.rows[i].deleteCell(-1);
+    }
+  }
+
+  docBody.addEventListener('focusout', function(e) {
+    var td = e.target.closest('td');
+    if (!td) return;
+    var tbl = td.closest('table.excel-table');
+    if (!tbl) return;
+
+    var rawText = td.innerText.trim();
+    if (rawText.charAt(0) === '=') {
+      td.setAttribute('data-formula', rawText.toUpperCase());
+    } else {
+      td.setAttribute('data-formula', '');
+    }
+    recalculateTable(tbl);
+  });
+
+  docBody.addEventListener('focusin', function(e) {
+    var td = e.target.closest('td');
+    if (!td) return;
+    var formula = td.getAttribute('data-formula');
+    if (formula) td.innerText = formula;
+  });
+
+  function recalculateTable(tbl) {
+    var cellValues = {};
+    for (var r = 1; r < tbl.rows.length; r++) {
+      for (var c = 0; c < tbl.rows[r].cells.length; c++) {
+        var cell = tbl.rows[r].cells[c];
+        var coord = String.fromCharCode(65 + c) + r;
+        var f = cell.getAttribute('data-formula');
+        if (!f) {
+          cellValues[coord] = parseFloat(cell.innerText) || 0;
+        }
+      }
+    }
+
+    for (var r = 1; r < tbl.rows.length; r++) {
+      for (var c = 0; c < tbl.rows[r].cells.length; c++) {
+        var cell = tbl.rows[r].cells[c];
+        var formula = cell.getAttribute('data-formula');
+        if (formula && formula.charAt(0) === '=') {
+          try {
+            var expr = formula.substring(1);
+            expr = expr.replace(/SUM\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, start, end) {
+              return sumRange(start, end, cellValues);
+            });
+            expr = expr.replace(/AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, start, end) {
+              return avgRange(start, end, cellValues);
+            });
+            expr = expr.replace(/[A-Z]+\d+/g, function(match) {
+              return cellValues[match] !== undefined ? cellValues[match] : 0;
+            });
+            var result = Function('"use strict";return (' + expr + ')')();
+            cell.innerText = isFinite(result) ? Number(result.toFixed(2)) : '#ERROR';
+          } catch (err) {
+            cell.innerText = '#ERROR';
+          }
+        }
+      }
+    }
+  }
+
+  function parseCoord(coord) {
+    return { col: coord.charCodeAt(0) - 65, row: parseInt(coord.substring(1)) };
+  }
+
+  function sumRange(start, end, values) {
+    var s = parseCoord(start), e = parseCoord(end), sum = 0;
+    for (var r = s.row; r <= e.row; r++) {
+      for (var c = s.col; c <= e.col; c++) {
+        sum += values[String.fromCharCode(65 + c) + r] || 0;
+      }
+    }
+    return sum;
+  }
+
+  function avgRange(start, end, values) {
+    var s = parseCoord(start), e = parseCoord(end), sum = 0, count = 0;
+    for (var r = s.row; r <= e.row; r++) {
+      for (var c = s.col; c <= e.col; c++) {
+        sum += values[String.fromCharCode(65 + c) + r] || 0;
+        count++;
+      }
+    }
+    return count > 0 ? sum / count : 0;
+  }
+</script>
+</body>
+</html>
