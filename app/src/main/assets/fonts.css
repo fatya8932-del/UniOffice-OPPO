@@ -1,80 +1,115 @@
+/* =========================================================
+   UniOffice-OPPO : ระบบฟอนต์ภาษาไทย/อังกฤษ 15 แบบ (Offline)
+   ========================================================= */
+
 @font-face {
-    font-family: 'Sarabun';
-    src: url('sarabun.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Prompt';
-    src: url('Prompt.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Kanit';
-    src: url('Kanit.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Anuphan';
-    src: url('anuphan.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Bai Jamjuree';
-    src: url('baijamjuree.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Chakra Petch';
-    src: url('chakrapetch.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Charmonman';
-    src: url('charmonman.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'IBM Plex Sans Thai';
-    src: url('ibmplexsansthai.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Just Another Hand';
-    src: url('justanotherhand.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Mali';
-    src: url('mali.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Mitr';
-    src: url('mitr.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Noto Sans Thai';
-    src: url('notosansthai.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Noto Serif Thai';
-    src: url('notoserifthai.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Playwrite AU SA Guides';
-    src: url('playwriteausaguides.ttf') format('truetype');
-}
-@font-face {
-    font-family: 'Sriracha';
-    src: url('sriracha.ttf') format('truetype');
+  font-family: 'Sarabun';
+  src: url('sarabun.ttf') format('truetype');
+  font-display: swap;
 }
 
-body, .doc-body, .ppt-title, .ppt-content {
-    font-family: 'Sarabun', sans-serif;
+@font-face {
+  font-family: 'Prompt';
+  src: url('Prompt.ttf') format('truetype');
+  font-display: swap;
 }
-/* บังคับให้แท็ก <font face="..."> ที่ Android WebView สร้างขึ้นแสดงฟอนต์ตรงตามชื่อ */
+
+@font-face {
+  font-family: 'Kanit';
+  src: url('Kanit.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Anuphan';
+  src: url('anuphan.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bai Jamjuree';
+  src: url('baijamjuree.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('chakrapetch.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Charmonman';
+  src: url('charmonman.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Thai';
+  src: url('ibmplexsansthai.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Just Another Hand';
+  src: url('justanotherhand.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mali';
+  src: url('mali.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Mitr';
+  src: url('mitr.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Thai';
+  src: url('notosansthai.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Serif Thai';
+  src: url('notoserifthai.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playwrite AU SA Guides';
+  src: url('playwriteausaguides.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sriracha';
+  src: url('sriracha.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* ฟอนต์เริ่มต้นของหน้ากระดาษและสไลด์ */
+body, .doc-body, .header-area, .footer-area, .ppt-title, .ppt-content {
+  font-family: 'Sarabun', sans-serif;
+}
+
+/* รองรับแท็ก <font face="..."> กรณีคลุมดำเปลี่ยนเฉพาะคำ */
 font[face="Sarabun"] { font-family: 'Sarabun', sans-serif !important; }
 font[face="Prompt"] { font-family: 'Prompt', sans-serif !important; }
 font[face="Kanit"] { font-family: 'Kanit', sans-serif !important; }
-font[face="Noto Sans Thai"] { font-family: 'Noto Sans Thai', sans-serif !important; }
-font[face="Noto Serif Thai"] { font-family: 'Noto Serif Thai', serif !important; }
-font[face="IBM Plex Sans Thai"] { font-family: 'IBM Plex Sans Thai', sans-serif !important; }
 font[face="Anuphan"] { font-family: 'Anuphan', sans-serif !important; }
-font[face="Mitr"] { font-family: 'Mitr', sans-serif !important; }
 font[face="Bai Jamjuree"] { font-family: 'Bai Jamjuree', sans-serif !important; }
 font[face="Chakra Petch"] { font-family: 'Chakra Petch', sans-serif !important; }
 font[face="Charmonman"] { font-family: 'Charmonman', cursive !important; }
-font[face="Mali"] { font-family: 'Mali', cursive !important; }
-font[face="Sriracha"] { font-family: 'Sriracha', cursive !important; }
+font[face="IBM Plex Sans Thai"] { font-family: 'IBM Plex Sans Thai', sans-serif !important; }
 font[face="Just Another Hand"] { font-family: 'Just Another Hand', cursive !important; }
+font[face="Mali"] { font-family: 'Mali', cursive !important; }
+font[face="Mitr"] { font-family: 'Mitr', sans-serif !important; }
+font[face="Noto Sans Thai"] { font-family: 'Noto Sans Thai', sans-serif !important; }
+font[face="Noto Serif Thai"] { font-family: 'Noto Serif Thai', serif !important; }
 font[face="Playwrite AU SA Guides"] { font-family: 'Playwrite AU SA Guides', cursive !important; }
+font[face="Sriracha"] { font-family: 'Sriracha', cursive !important; }
