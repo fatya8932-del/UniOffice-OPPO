@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.print.PrintAttributes
 import android.print.PrintManager
+import android.util.Base64
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
@@ -50,31 +51,30 @@ class MainActivity : AppCompatActivity() {
             fitsSystemWindows = true
         }
 
-        // แถบควบคุมหลักด้านบนสุด (Native Android กดติด 100%)
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 12, 20, 12)
+            setPadding(18, 10, 18, 10)
             setBackgroundColor(Color.parseColor("#2B579A"))
         }
 
         statusText = TextView(this).apply {
             text = "⌨️ โหมดพิมพ์ (OPPO Pad 5)"
             setTextColor(Color.WHITE)
-            textSize = 15f
+            textSize = 14f
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
 
         btnTextMode = Button(this).apply {
             text = "⌨️ พิมพ์"
-            textSize = 14f
+            textSize = 13f
             setBackgroundColor(Color.parseColor("#FFC000"))
             setTextColor(Color.BLACK)
         }
 
         btnPenMode = Button(this).apply {
             text = "🖊️ ปากกา"
-            textSize = 14f
+            textSize = 13f
             setBackgroundColor(Color.parseColor("#1E3F72"))
             setTextColor(Color.WHITE)
         }
@@ -82,7 +82,7 @@ class MainActivity : AppCompatActivity() {
         val btnParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(10, 0, 0, 0) }
+        ).apply { setMargins(8, 0, 0, 0) }
 
         topBar.addView(statusText)
         topBar.addView(btnTextMode, btnParams)
@@ -117,7 +117,7 @@ class MainActivity : AppCompatActivity() {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "*/*"
                 }
-                startActivityForResult(Intent.createChooser(intent, "เลือกไฟล์รูปภาพหรือเอกสาร"), 1001)
+                startActivityForResult(Intent.createChooser(intent, "เลือกไฟล์เอกสาร PDF / รูปภาพ"), 1001)
                 return true
             }
         }
@@ -173,17 +173,32 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun saveToFile(jsonContent: String) {
+        fun saveCustomFile(content: String, extension: String, isBase64: Boolean) {
             runOnUiThread {
                 try {
                     val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    val fileName = "UniOffice_$timeStamp.unioffice"
-                    val dir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: filesDir
+                    val fileName = "UniOffice_$timeStamp.$extension"
+                    val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
+                    if (!dir.exists()) dir.mkdirs()
                     val file = File(dir, fileName)
-                    file.writeText(jsonContent)
-                    Toast.makeText(this@MainActivity, "✅ บันทึกไฟล์สำเร็จ: $fileName", Toast.LENGTH_LONG).show()
+                    if (isBase64) {
+                        val bytes = Base64.decode(content, Base64.DEFAULT)
+                        file.writeBytes(bytes)
+                    } else {
+                        file.writeText(content, Charsets.UTF_8)
+                    }
+                    Toast.makeText(this@MainActivity, "✅ บันทึกไฟล์ที่ Documents/$fileName", Toast.LENGTH_LONG).show()
                 } catch (e: Exception) {
-                    Toast.makeText(this@MainActivity, "❌ บันทึกไม่สำเร็จ: ${e.message}", Toast.LENGTH_SHORT).show()
+                    try {
+                        val fallbackDir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: filesDir
+                        val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                        val fileName = "UniOffice_$timeStamp.$extension"
+                        val file = File(fallbackDir, fileName)
+                        file.writeText(content, Charsets.UTF_8)
+                        Toast.makeText(this@MainActivity, "✅ บันทึกไฟล์สำเร็จ: $fileName", Toast.LENGTH_LONG).show()
+                    } catch (ex: Exception) {
+                        Toast.makeText(this@MainActivity, "❌ บันทึกไม่สำเร็จ: ${ex.message}", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
