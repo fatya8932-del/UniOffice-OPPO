@@ -286,25 +286,34 @@ function execCmd(cmd, val) {
   if (currentMode === 'PEN') return;
 
   if (savedSelectionRange) {
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(savedSelectionRange);
+    try {
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedSelectionRange);
+    } catch (e) {}
   }
 
   document.execCommand('styleWithCSS', false, true);
 
   if (cmd === 'fontName' && val) {
     var selNow = window.getSelection();
-    if (selNow && !selNow.isCollapsed) {
+    if (selNow && !selNow.isCollapsed && selNow.toString().trim().length > 0) {
       document.execCommand('fontName', false, val);
     } else {
+      var fontCss = "'" + val + "', sans-serif";
       if (currentApp === 'WORD') {
         document.querySelectorAll('.doc-body, .header-area, .footer-area').forEach(function(el) {
-          el.style.fontFamily = "'" + val + "', sans-serif";
+          el.style.fontFamily = fontCss;
+          el.querySelectorAll('*').forEach(function(child) {
+            child.style.fontFamily = fontCss;
+          });
         });
       } else if (currentApp === 'PPT') {
         document.querySelectorAll('.ppt-title, .ppt-content').forEach(function(el) {
-          el.style.fontFamily = "'" + val + "', sans-serif";
+          el.style.fontFamily = fontCss;
+          el.querySelectorAll('*').forEach(function(child) {
+            child.style.fontFamily = fontCss;
+          });
         });
       }
       document.execCommand('fontName', false, val);
@@ -315,6 +324,7 @@ function execCmd(cmd, val) {
 
   triggerAutoSave();
 }
+
 function changeLineHeight(lh) { document.querySelectorAll('.doc-body').forEach(function(el) { el.style.lineHeight = lh; }); triggerAutoSave(); }
 function changePaperStyle(styleClass) {
   document.querySelectorAll('.a4-page').forEach(function(p) {
