@@ -17,12 +17,13 @@
     </div>
     <div class="file-group">
       <button type="button" class="tool" onclick="document.getElementById('pdf-loader').click()">📑 เปิด PDF</button>
+      <button type="button" class="tool" onclick="exportPdfWithInk()">📄 บันทึก PDF</button>
       <button type="button" class="tool" onclick="exportDocFile()">📘 .doc</button>
       <button type="button" class="tool" onclick="exportXlsFile()">📗 .xls</button>
-      <button type="button" class="tool" onclick="exportProjectFile()">💾 บันทึก</button>
+      <button type="button" class="tool" onclick="exportProjectFile()">💾 บันทึกงาน</button>
       <button type="button" class="tool" onclick="document.getElementById('file-loader').click()">📂 เปิดงาน</button>
       <button type="button" class="tool" onclick="printDoc()">🖨️ พิมพ์</button>
-      <button type="button" class="tool" id="btn-toggle-ribbon" onclick="toggleRibbon()" style="background:#ffe699; font-weight:bold;">▲ ซ่อนแถบ</button>
+      <button type="button" class="tool" id="btn-toggle-ribbon" onclick="toggleRibbon()" style="background:#ffe699; color:#111; font-weight:bold;">▲ ซ่อนแถบ</button>
       
       <input type="file" id="pdf-loader" style="display:none" accept="application/pdf" onchange="loadPdfDocument(event)">
       <input type="file" id="file-loader" style="display:none" accept=".unioffice,.json" onchange="importProjectFile(event)">
@@ -55,28 +56,42 @@
           <option value="Playwrite AU SA Guides">15. Playwrite AU SA Guides</option>
         </select>
         <select class="tool" onchange="execCmd('fontSize', this.value)">
-          <option value="3">12pt</option><option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option>
+          <option value="2">10pt</option>
+          <option value="3" selected>12pt</option>
+          <option value="4">14pt</option>
+          <option value="5">18pt</option>
+          <option value="6">24pt</option>
+          <option value="7">36pt</option>
         </select>
         <button type="button" class="tool" onclick="execCmd('bold')"><b>B</b></button>
         <button type="button" class="tool" onclick="execCmd('italic')"><i>I</i></button>
         <button type="button" class="tool" onclick="execCmd('underline')"><u>U</u></button>
-        <input type="color" onchange="execCmd('foreColor', this.value)">
-        <input type="color" value="#ffff00" onchange="execCmd('hiliteColor', this.value)">
+        <input type="color" title="สีตัวอักษร" onchange="execCmd('foreColor', this.value)">
+        <input type="color" title="สีเน้นข้อความ" value="#ffff00" onchange="execCmd('hiliteColor', this.value)">
       </div>
       <div class="tool-group only-word only-ppt">
         <button type="button" class="tool" onclick="execCmd('insertUnorderedList')">• หัวข้อ</button>
         <button type="button" class="tool" onclick="execCmd('insertOrderedList')">1. ตัวเลข</button>
-        <button type="button" class="tool" onclick="execCmd('justifyLeft')">ซ้าย</button>
-        <button type="button" class="tool" onclick="execCmd('justifyCenter')">กลาง</button>
-        <button type="button" class="tool" onclick="execCmd('justifyRight')">ขวา</button>
+        <button type="button" class="tool" onclick="execCmd('justifyLeft')">ชิดซ้าย</button>
+        <button type="button" class="tool" onclick="execCmd('justifyCenter')">กึ่งกลาง</button>
+        <button type="button" class="tool" onclick="execCmd('justifyRight')">ชิดขวา</button>
         <button type="button" class="tool" onclick="document.getElementById('img-loader').click()">🖼️ แทรกรูป</button>
       </div>
       <div class="tool-group only-word">
         <button type="button" class="tool" onclick="insertWordTable()">📊 ตาราง</button>
         <button type="button" class="tool" onclick="addWordTableRow()">+แถว</button>
         <button type="button" class="tool" onclick="addWordTableCol()">+คอลัมน์</button>
-        <select class="tool" onchange="changeLineHeight(this.value)">
+        <select class="tool" onchange="changeLineHeight(this.value)" title="ระยะห่างบรรทัด">
           <option value="24px">ระยะ 1.0</option><option value="32px" selected>ระยะ 1.5</option><option value="42px">ระยะ 2.0</option>
+        </select>
+        <select class="tool" onchange="changePageMargin(this.value)" title="ระยะขอบกระดาษ">
+          <option value="NORMAL" selected>ขอบปกติ</option>
+          <option value="margin-narrow">ขอบแคบ</option>
+          <option value="margin-wide">ขอบกว้าง</option>
+        </select>
+        <select class="tool" onchange="changePageOrientation(this.value)" title="แนวกระดาษ">
+          <option value="PORTRAIT" selected>แนวตั้ง A4</option>
+          <option value="LANDSCAPE">แนวนอน A4</option>
         </select>
         <select class="tool" onchange="changePaperStyle(this.value)">
           <option value="NONE">กระดาษขาว</option><option value="paper-ruled">มีเส้นบรรทัด</option><option value="paper-grid">ตารางกริด</option>
@@ -84,26 +99,45 @@
         <button type="button" class="tool" onclick="addNewWordPage()">📄 +หน้า</button>
       </div>
       <div class="tool-group only-excel">
-        <button type="button" class="tool" onclick="excelAddRow()">+เพิ่มแถว Excel</button>
-        <button type="button" class="tool" onclick="excelAddCol()">+เพิ่มคอลัมน์ Excel</button>
+        <button type="button" class="tool" onclick="excelAddRow()">+เพิ่มแถว</button>
+        <button type="button" class="tool" onclick="excelAddCol()">+เพิ่มคอลัมน์</button>
+        <select class="tool" onchange="insertExcelFormulaTemplate(this.value); this.value='';">
+          <option value="">fx แทรกสูตร...</option>
+          <option value="=SUM(A1:A3)">=SUM (ผลรวม)</option>
+          <option value="=AVERAGE(A1:A3)">=AVERAGE (ค่าเฉลี่ย)</option>
+          <option value="=MIN(A1:A3)">=MIN (ค่าน้อยสุด)</option>
+          <option value="=MAX(A1:A3)">=MAX (ค่ามากสุด)</option>
+          <option value="=COUNT(A1:A3)">=COUNT (นับจำนวน)</option>
+        </select>
+        <button type="button" class="tool" onclick="excelAlignCell('left')">ซ้าย</button>
+        <button type="button" class="tool" onclick="excelAlignCell('center')">กลาง</button>
+        <button type="button" class="tool" onclick="excelAlignCell('right')">ขวา</button>
       </div>
       <div class="tool-group only-ppt">
-        <button type="button" class="tool" onclick="addNewSlide()">+เพิ่มสไลด์ใหม่</button>
+        <button type="button" class="tool" onclick="addNewSlide()">+เพิ่มสไลด์</button>
+        <button type="button" class="tool" onclick="deleteCurrentSlide()">🗑️ ลบสไลด์</button>
+        <select class="tool" onchange="changeSlideTheme(this.value)">
+          <option value="NONE">ธีมขาว Office</option>
+          <option value="theme-modern">ธีมฟ้าทันสมัย</option>
+          <option value="theme-dark">ธีมเข้ม Dark</option>
+        </select>
         <button type="button" class="tool" onclick="toggleSlideshow()">▶️ ฉายสไลด์เต็มจอ</button>
       </div>
     </div>
 
     <div class="ribbon-row only-word">
       <div class="tool-group">
+        <button type="button" class="tool active-tool" id="btn-mode-text" onclick="switchMode('TEXT')">⌨️ โหมดพิมพ์</button>
+        <button type="button" class="tool" id="btn-mode-pen" onclick="switchMode('PEN')">✍️ โหมดปากกา</button>
         <select class="tool" id="stylus-type">
           <option value="ACTIVE_PEN" selected>OPPO Pencil (กันมือลั่น)</option>
           <option value="UNIVERSAL">ปากกาทั่วไป / นิ้ว (iPlay 70)</option>
         </select>
+      </div>
+      <div class="tool-group">
         <button type="button" class="tool active-tool" id="tool-pen" onclick="selectPenTool('PEN')">🖊️ ปากกา</button>
         <button type="button" class="tool" id="tool-high" onclick="selectPenTool('HIGHLIGHTER')">🖍️ ไฮไลต์</button>
         <button type="button" class="tool" id="tool-eraser" onclick="selectPenTool('ERASER')">🧽 ยางลบ</button>
-      </div>
-      <div class="tool-group">
         <button type="button" class="tool" id="tool-line" onclick="selectPenTool('LINE')">📏 เส้นตรง</button>
         <button type="button" class="tool" id="tool-rect" onclick="selectPenTool('RECT')">⬜ สี่เหลี่ยม</button>
         <button type="button" class="tool" id="tool-circle" onclick="selectPenTool('CIRCLE')">⭕ วงกลม</button>
@@ -113,17 +147,22 @@
         <select class="tool" id="pen-size">
           <option value="2">เล็ก</option><option value="4" selected>กลาง</option><option value="10">หนา</option>
         </select>
-        <span id="autosave-status" style="font-size:11px; color:#217346; margin-left:4px;">💾 พร้อม</span>
+        <button type="button" class="tool" onclick="changeZoom(-0.1)">➖ ย่อ</button>
+        <button type="button" class="tool" onclick="changeZoom(0.1)">➕ ขยาย</button>
+        <span id="autosave-status" style="font-size:12px; color:#217346; font-weight:bold; margin-left:4px;">💾 พร้อม</span>
       </div>
     </div>
   </div>
 
   <div class="workspace">
+    <div class="word-ruler only-word">
+      <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span>
+    </div>
     <div id="word-workspace">
       <div class="a4-page" id="page-1">
         <div class="header-area" contenteditable="true" oninput="triggerAutoSave()">หัวกระดาษ - UniOffice-OPPO</div>
         <div class="doc-body" contenteditable="true" oninput="triggerAutoSave()">
-          <p>พร้อมใช้งานบน <b>OPPO Pad 5 (ped5)</b> แล้ว! สามารถกด <b>📑 เปิด PDF</b> เพื่อเซ็นชื่อ/เขียนทับ, วาดรูปทรงเรขาคณิต, แทรกตาราง หรือส่งออกเป็นไฟล์ <b>.doc / .xls</b> ได้ทันทีครับ</p>
+          <p>พร้อมใช้งานบน <b>OPPO Pad 5 (ped5)</b> แล้ว! สามารถกด <b>📑 เปิด PDF</b> เพื่อเซ็นชื่อ/เขียนทับ, วาดรูปทรงเรขาคณิต, แทรกตาราง หรือส่งออกเป็นไฟล์ <b>.doc / .xls / PDF</b> ได้ทันทีครับ</p>
         </div>
         <div class="footer-area" contenteditable="true" oninput="triggerAutoSave()">หน้า 1</div>
         <canvas class="pdf-bg-canvas"></canvas><canvas class="ink-canvas"></canvas><canvas class="preview-canvas"></canvas>
@@ -133,7 +172,7 @@
     <div id="excel-workspace">
       <div class="formula-bar">
         <b style="color:#217346;">fx</b>
-        <input type="text" id="excel-fx-input" placeholder="พิมพ์ตัวเลขหรือสูตร เช่น =SUM(A1:A3) แล้วกด Enter" onkeydown="if(event.key==='Enter') applyFxInput()">
+        <input type="text" id="excel-fx-input" placeholder="พิมพ์ตัวเลขหรือสูตร เช่น =SUM(A1:A3), =AVERAGE(A1:A3), =MAX(A1:A3) แล้วกด Enter" onkeydown="if(event.key==='Enter') applyFxInput()">
         <button type="button" class="tool" onclick="applyFxInput()">ตกลง</button>
       </div>
       <table class="excel-sheet" id="main-excel-table">
@@ -145,7 +184,7 @@
     </div>
 
     <div id="ppt-workspace">
-      <div class="ppt-slide active-slide" id="slide-1">
+      <div class="ppt-slide active-slide" id="slide-1" onclick="selectSlide(this)">
         <div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">คลิกเพื่อเพิ่มชื่อเรื่อง (UniOffice-OPPO)</div>
         <div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()">• คลิกเพื่อพิมพ์เนื้อหาสไลด์<br>• รองรับการเปลี่ยนฟอนต์ภาษาไทยทั้ง 15 แบบ</div>
       </div>
