@@ -2,15 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>UniOffice-OPPO 2019</title>
 <style>
-  :root {
-    --office-blue: #2b579a;
-    --office-dark: #1e3f72;
-    --ribbon-bg: #f3f2f1;
-    --border-color: #d2d0ce;
-  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; padding: 0;
@@ -19,20 +13,18 @@
     display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
   }
 
-  /* แถบหัวเรื่อง + ปุ่มสลับโหมดขนาดใหญ่ กดติดแน่นอน */
+  /* แถบหัวเรื่อง + ปุ่มสลับโหมดใหญ่พิเศษ */
   .title-bar {
-    background: var(--office-blue); color: white;
-    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px;
+    background: #2b579a; color: white;
+    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 10px;
     justify-content: space-between; align-items: center;
-    font-size: 15px; font-weight: bold; width: 100%; z-index: 999;
+    font-size: 16px; font-weight: bold; width: 100%;
   }
-  .mode-switch { display: flex; gap: 8px; }
+  .mode-switch { display: flex; gap: 10px; }
   .mode-btn {
-    border: 2px solid #ffffff; background: var(--office-dark); color: white;
-    padding: 8px 16px; border-radius: 6px; font-size: 14px; font-weight: bold;
-    cursor: pointer; touch-action: manipulation;
+    border: 2px solid #ffffff; background: #1e3f72; color: white;
+    padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: bold;
   }
-  /* บังคับเปลี่ยนเป็นสีเหลืองทันทีเมื่อถูกเลือก */
   .mode-btn.active {
     background-color: #ffc000 !important;
     color: #000000 !important;
@@ -41,34 +33,33 @@
 
   /* แถบ Ribbon */
   .ribbon {
-    background: var(--ribbon-bg); border-bottom: 1px solid var(--border-color);
+    background: #f3f2f1; border-bottom: 1px solid #d2d0ce;
     padding: 6px 10px; display: flex; flex-direction: column; gap: 6px;
-    user-select: none; width: 100%; z-index: 998;
+    user-select: none; width: 100%;
   }
   .ribbon-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tool-group {
     display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
-    padding-right: 8px; border-right: 1px solid var(--border-color);
+    padding-right: 8px; border-right: 1px solid #d2d0ce;
   }
   .tool-group:last-child { border-right: none; }
   button.tool, select.tool {
     background: white; border: 1px solid #c8c6c4; border-radius: 4px;
-    padding: 6px 10px; font-size: 13px; cursor: pointer; color: #323130;
-    touch-action: manipulation;
+    padding: 6px 10px; font-size: 13px; color: #323130;
   }
   input[type="color"] { width: 30px; height: 30px; border: none; padding: 0; background: none; }
 
-  /* พื้นที่ทำงาน */
+  /* พื้นที่ทำงาน: ปรับขนาดให้พอดีกับหน้าจอ iPlay 70 และ OPPO Pad 5 อัตโนมัติ */
   .workspace {
-    flex: 1; overflow: auto; padding: 14px;
-    display: flex; justify-content: flex-start; align-items: flex-start;
+    flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px;
+    display: flex; justify-content: center; align-items: flex-start;
   }
 
   .a4-page {
-    position: relative; width: 794px; min-width: 794px; min-height: 1123px;
+    position: relative; width: 100%; max-width: 794px; min-height: 1000px;
     background: white; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 40px 50px; margin: 0 auto;
+    padding: 24px 28px;
   }
 
   .header-area, .footer-area {
@@ -84,7 +75,7 @@
 
   table.excel-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
   table.excel-table td, table.excel-table th {
-    border: 1px solid #8a8886; padding: 6px 8px; min-width: 60px; height: 28px;
+    border: 1px solid #8a8886; padding: 6px 8px; min-width: 50px; height: 28px;
   }
   table.excel-table th { background: #f3f2f1; font-weight: bold; text-align: center; }
 
@@ -98,7 +89,7 @@
   @media print {
     .title-bar, .ribbon { display: none !important; }
     .workspace { padding: 0; overflow: visible; }
-    .a4-page { box-shadow: none; margin: 0; width: 100%; min-width: 100%; }
+    .a4-page { box-shadow: none; margin: 0; width: 100%; max-width: 100%; }
     .header-area, .footer-area { border: none; }
   }
 </style>
@@ -106,7 +97,7 @@
 <body>
 
   <div class="title-bar">
-    <span id="status-label">📄 โหมด: พิมพ์ข้อความ</span>
+    <span id="status-label">⌨️ โหมด: พิมพ์ข้อความ</span>
     <div class="mode-switch">
       <button type="button" id="btn-text-mode" class="mode-btn active" onclick="switchMode('TEXT')">⌨️ โหมดพิมพ์</button>
       <button type="button" id="btn-pen-mode" class="mode-btn" onclick="switchMode('PEN')">🖊️ โหมดปากกา</button>
@@ -175,7 +166,7 @@
 
       <div class="footer-area" contenteditable="true" id="footer-box">ท้ายกระดาษ - UniOffice-OPPO</div>
 
-      <canvas id="ink-canvas" width="794" height="1123"></canvas>
+      <canvas id="ink-canvas"></canvas>
     </div>
   </div>
 
@@ -194,6 +185,20 @@
   var inkRedoStack = [];
   var isDrawing = false;
   var activeTable = null;
+
+  // ปรับขนาด Canvas ให้ตรงกับขนาดหน้ากระดาษจริงบนหน้าจอแท็บเล็ต
+  function resizeCanvas() {
+    var page = document.getElementById('a4-page');
+    var tempImg = canvas.toDataURL();
+    canvas.width = page.offsetWidth;
+    canvas.height = page.offsetHeight;
+    restoreInk(tempImg);
+  }
+  window.addEventListener('load', function() {
+    resizeCanvas();
+    saveInkState();
+  });
+  window.addEventListener('resize', resizeCanvas);
 
   function switchMode(mode) {
     currentMode = mode;
@@ -230,14 +235,13 @@
     if (inkHistory.length > 30) inkHistory.shift();
     inkRedoStack = [];
   }
-  saveInkState();
 
   canvas.addEventListener('pointerdown', function(e) {
     if (currentMode !== 'PEN' || !isAllowedPointer(e)) return;
     isDrawing = true;
     var rect = canvas.getBoundingClientRect();
-    var x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    var y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
 
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -251,5 +255,9 @@
   canvas.addEventListener('pointermove', function(e) {
     if (!isDrawing || !isAllowedPointer(e)) return;
     var rect = canvas.getBoundingClientRect();
-    var x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    var y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  });
+
