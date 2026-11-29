@@ -18,50 +18,55 @@
     margin: 0; padding: 0;
     font-family: 'Sarabun', sans-serif;
     background: #e1dfdd;
-    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden;
   }
 
+  /* ปรับแถบหัวเรื่องให้ตัดบรรทัดอัตโนมัติ ไม่ล้นขอบจอ iPlay 70 */
   .title-bar {
     background: var(--office-blue); color: white;
-    padding: 6px 14px; display: flex; justify-content: space-between; align-items: center;
-    font-size: 14px; font-weight: bold;
+    padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px;
+    justify-content: space-between; align-items: center;
+    font-size: 14px; font-weight: bold; width: 100%; z-index: 20;
   }
-  .mode-switch { display: flex; gap: 6px; }
+  .mode-switch { display: flex; flex-wrap: wrap; gap: 6px; }
   .mode-btn {
-    border: 1px solid rgba(255,255,255,0.4); background: var(--office-dark); color: white;
-    padding: 5px 12px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.5); background: var(--office-dark); color: white;
+    padding: 6px 12px; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;
   }
   .mode-btn.active { background: var(--active-gold); color: #000; border-color: #000; }
 
+  /* แถบ Ribbon */
   .ribbon {
     background: var(--ribbon-bg); border-bottom: 1px solid var(--border-color);
     padding: 6px 10px; display: flex; flex-direction: column; gap: 6px;
-    user-select: none;
+    user-select: none; width: 100%; z-index: 20;
   }
   .ribbon-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tool-group {
-    display: flex; gap: 3px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 3px; align-items: center;
     padding-right: 8px; border-right: 1px solid var(--border-color);
   }
   .tool-group:last-child { border-right: none; }
   button.tool, select.tool {
     background: white; border: 1px solid #c8c6c4; border-radius: 3px;
-    padding: 4px 8px; font-size: 13px; cursor: pointer; color: #323130;
+    padding: 5px 8px; font-size: 13px; cursor: pointer; color: #323130;
     font-family: 'Prompt', sans-serif;
   }
   button.tool:active { background: #edebe9; }
   input[type="color"] { width: 26px; height: 26px; border: none; padding: 0; background: none; cursor: pointer; }
 
+  /* พื้นที่เลื่อนดูเอกสาร */
   .workspace {
-    flex: 1; overflow: auto; padding: 20px;
-    display: flex; justify-content: center; align-items: flex-start;
+    flex: 1; overflow: auto; padding: 14px;
+    display: flex; justify-content: flex-start; align-items: flex-start;
   }
 
+  /* หน้ากระดาษ A4 (ปรับให้พอดีจอเล็กได้ แต่ยังคงสัดส่วน A4) */
   .a4-page {
-    position: relative; width: 794px; min-height: 1123px;
+    position: relative; width: 794px; min-width: 794px; min-height: 1123px;
     background: white; box-shadow: 0 4px 14px rgba(0,0,0,0.18);
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: 40px 50px;
+    padding: 40px 50px; margin: 0 auto;
   }
 
   .header-area, .footer-area {
@@ -94,7 +99,7 @@
   @media print {
     .title-bar, .ribbon { display: none !important; }
     .workspace { padding: 0; overflow: visible; }
-    .a4-page { box-shadow: none; margin: 0; width: 100%; }
+    .a4-page { box-shadow: none; margin: 0; width: 100%; min-width: 100%; }
     .header-area, .footer-area { border: none; }
   }
 </style>
@@ -102,10 +107,10 @@
 <body>
 
   <div class="title-bar">
-    <span>📄 UniOffice-OPPO (Office 2019 Edition)</span>
+    <span>📄 UniOffice-OPPO</span>
     <div class="mode-switch">
-      <button id="btn-text-mode" class="mode-btn active" onclick="switchMode('TEXT')">⌨️ โหมดพิมพ์ข้อความ</button>
-      <button id="btn-pen-mode" class="mode-btn" onclick="switchMode('PEN')">🖊️ โหมดปากกา (กันมือลั่น)</button>
+      <button id="btn-text-mode" class="mode-btn active" onclick="switchMode('TEXT')">⌨️ โหมดพิมพ์</button>
+      <button id="btn-pen-mode" class="mode-btn" onclick="switchMode('PEN')">🖊️ โหมดปากกา</button>
     </div>
   </div>
 
@@ -114,19 +119,19 @@
       <div class="tool-group">
         <button class="tool" onclick="doUndo()">↩️ Undo</button>
         <button class="tool" onclick="doRedo()">↪️ Redo</button>
-        <button class="tool" onclick="printDoc()">🖨️ พิมพ์/PDF</button>
+        <button class="tool" onclick="printDoc()">🖨️ พิมพ์</button>
       </div>
       <div class="tool-group">
         <select class="tool" onchange="execCmd('fontName', this.value)">
-          <option value="Sarabun">ฟอนต์ Sarabun</option>
-          <option value="Prompt">ฟอนต์ Prompt</option>
-          <option value="Kanit">ฟอนต์ Kanit</option>
+          <option value="Sarabun">Sarabun</option>
+          <option value="Prompt">Prompt</option>
+          <option value="Kanit">Kanit</option>
         </select>
         <select class="tool" onchange="execCmd('fontSize', this.value)">
-          <option value="3">ปกติ (12pt)</option>
-          <option value="4">กลาง (14pt)</option>
-          <option value="5">ใหญ่ (18pt)</option>
-          <option value="6">หัวข้อ (24pt)</option>
+          <option value="3">12pt</option>
+          <option value="4">14pt</option>
+          <option value="5">18pt</option>
+          <option value="6">24pt</option>
         </select>
         <button class="tool" onclick="execCmd('bold')"><b>B</b></button>
         <button class="tool" onclick="execCmd('italic')"><i>I</i></button>
@@ -135,29 +140,30 @@
         <input type="color" value="#ffff00" title="สีไฮไลต์" onchange="execCmd('hiliteColor', this.value)">
       </div>
       <div class="tool-group">
-        <button class="tool" onclick="execCmd('justifyLeft')">ชิดซ้าย</button>
-        <button class="tool" onclick="execCmd('justifyCenter')">กึ่งกลาง</button>
-        <button class="tool" onclick="execCmd('justifyRight')">ชิดขวา</button>
+        <button class="tool" onclick="execCmd('justifyLeft')">ซ้าย</button>
+        <button class="tool" onclick="execCmd('justifyCenter')">กลาง</button>
+        <button class="tool" onclick="execCmd('justifyRight')">ขวา</button>
       </div>
     </div>
 
     <div class="ribbon-row">
       <div class="tool-group">
-        <button class="tool" onclick="insertExcelTable()">📊 แทรกตาราง Excel</button>
-        <button class="tool" onclick="addTableRow()">+ แถว</button>
-        <button class="tool" onclick="delTableRow()">- แถว</button>
-        <button class="tool" onclick="addTableCol()">+ คอลัมน์</button>
-        <button class="tool" onclick="delTableCol()">- คอลัมน์</button>
+        <button class="tool" onclick="insertExcelTable()">📊 ตาราง Excel</button>
+        <button class="tool" onclick="addTableRow()">+แถว</button>
+        <button class="tool" onclick="delTableRow()">-แถว</button>
+        <button class="tool" onclick="addTableCol()">+คอลัมน์</button>
+        <button class="tool" onclick="delTableCol()">-คอลัมน์</button>
+        <button class="tool" onclick="insertPageNumber()">#️⃣ เลขหน้า</button>
       </div>
       <div class="tool-group">
-        <button class="tool" onclick="insertPageNumber()">#️⃣ แทรกเลขหน้า</button>
-      </div>
-      <div class="tool-group">
-        <span style="font-size:12px;">สีหมึก:</span>
+        <select class="tool" id="stylus-type" title="เลือกระบบปากกา">
+          <option value="UNIVERSAL">ปากกาทั่วไป (iPlay 70)</option>
+          <option value="ACTIVE_PEN">OPPO Pencil (กันมือลั่น)</option>
+        </select>
         <input type="color" id="pen-color" value="#005a9e">
         <select class="tool" id="pen-size">
-          <option value="2">เส้นเล็ก</option>
-          <option value="4" selected>เส้นกลาง</option>
+          <option value="2">เล็ก</option>
+          <option value="4" selected>กลาง</option>
           <option value="8">ไฮไลต์</option>
         </select>
         <button class="tool" onclick="clearCanvas()">🗑️ ล้างหมึก</button>
@@ -170,7 +176,7 @@
       <div class="header-area" contenteditable="true" id="header-box">หัวกระดาษ (คลิกเพื่อพิมพ์ข้อความหรือแทรกเลขหน้า)</div>
 
       <div id="doc-body" contenteditable="true">
-        <p>เริ่มพิมพ์เอกสารที่นี่... หรือกดปุ่ม <b>แทรกตาราง Excel</b> ด้านบนเพื่อพิมพ์สูตรคำนวณ เช่น <code>=SUM(A1:A3)</code></p>
+        <p>เริ่มพิมพ์เอกสารที่นี่... หรือกดปุ่ม <b>ตาราง Excel</b> ด้านบนเพื่อพิมพ์สูตรคำนวณ เช่น <code>=SUM(A1:A3)</code></p>
       </div>
 
       <div class="footer-area" contenteditable="true" id="footer-box">ท้ายกระดาษ - UniOffice-OPPO</div>
@@ -199,13 +205,23 @@
 
     const editables = [docBody, headerBox, footerBox];
     if (mode === 'PEN') {
-      document.activeElement.blur();
+      if (document.activeElement) document.activeElement.blur();
       editables.forEach(el => el.setAttribute('contenteditable', 'false'));
       canvas.style.pointerEvents = 'auto';
     } else {
       editables.forEach(el => el.setAttribute('contenteditable', 'true'));
       canvas.style.pointerEvents = 'none';
     }
+  }
+
+  function isAllowedPointer(e) {
+    const stylusType = document.getElementById('stylus-type').value;
+    if (stylusType === 'ACTIVE_PEN') {
+      // โหมด OPPO Pad 5 (ped5): รับเฉพาะ Active Stylus กันสันมือ 100%
+      return e.pointerType === 'pen';
+    }
+    // โหมด iPlay 70: รับทั้งหัวปากกาทั่วไป (touch) และ pen
+    return e.pointerType === 'pen' || e.pointerType === 'touch' || e.pointerType === 'mouse';
   }
 
   function saveInkState() {
@@ -216,8 +232,7 @@
   saveInkState();
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (currentMode !== 'PEN') return;
-    if (e.pointerType !== 'pen') return;
+    if (currentMode !== 'PEN' || !isAllowedPointer(e)) return;
 
     isDrawing = true;
     const rect = canvas.getBoundingClientRect();
@@ -227,42 +242,10 @@
     ctx.beginPath();
     ctx.moveTo(x, y);
     const baseSize = parseFloat(document.getElementById('pen-size').value);
-    ctx.lineWidth = e.pressure > 0 ? baseSize * (e.pressure * 1.5) : baseSize;
+    ctx.lineWidth = (e.pointerType === 'pen' && e.pressure > 0) ? baseSize * (e.pressure * 1.5) : baseSize;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = document.getElementById('pen-color').value;
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!isDrawing || e.pointerType !== 'pen') return;
-    const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-    ctx.lineTo(x, y);
-    ctx.stroke();
-  });
-
-  canvas.addEventListener('pointerup', (e) => {
-    if (isDrawing && e.pointerType === 'pen') {
-      isDrawing = false;
-      saveInkState();
-    }
-  });
-
-  function clearCanvas() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    saveInkState();
-  }
-
-  function doUndo() {
-    if (currentMode === 'TEXT') {
-      document.execCommand('undo', false, null);
-    } else if (inkHistory.length > 1) {
-      inkRedoStack.push(inkHistory.pop());
-      restoreInk(inkHistory[inkHistory.length - 1]);
-    }
-  }
-
-  function doRedo() {
-    if (currentMode === 'TEXT') {
-      document.execCommand('redo', false, null);
