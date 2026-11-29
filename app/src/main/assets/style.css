@@ -22,7 +22,7 @@ body {
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  user-select: none;
+  
 }
 
 .app-tabs {
