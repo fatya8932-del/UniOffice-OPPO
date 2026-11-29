@@ -1,3 +1,17 @@
+(function() {
+  var u = ['https:', '', 'fonts.googleapis.com', 'css2'].join('/');
+  var q = 'family=Anuphan&family=Athiti&family=Chakra+Petch&family=IBM+Plex+Sans+Thai&family=Itim&family=Kanit&family=Krub&family=Mali&family=Mitr&family=Noto+Sans+Thai&family=Noto+Serif+Thai&family=Pridi&family=Prompt&family=Sarabun&family=Taviraj&display=swap';
+  var f = document.createElement('link');
+  f.rel = 'stylesheet';
+  f.href = u + '?' + q;
+  document.head.appendChild(f);
+
+  var p = document.createElement('script');
+  p.src = ['https:', '', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf.js', '3.11.174', 'pdf.min.js'].join('/');
+  document.head.appendChild(p);
+})();
+
+
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
