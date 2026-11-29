@@ -98,11 +98,18 @@ class MainActivity : AppCompatActivity() {
             isFocusableInTouchMode = true
         }
 
+       
         val settings: WebSettings = webView.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.allowFileAccess = true
         settings.allowContentAccess = true
+        @Suppress("DEPRECATION")
+        settings.allowFileAccessFromFileURLs = true
+        @Suppress("DEPRECATION")
+        settings.allowUniversalAccessFromFileURLs = true
+        settings.cacheMode = WebSettings.LOAD_NO_CACHE
+        webView.clearCache(true)
 
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = object : WebChromeClient() {
