@@ -3,11 +3,11 @@ if (window.pdfjsLib) {
 }
 
 var currentApp = 'WORD', currentMode = 'TEXT', penTool = 'PEN';
-var activeWordTable = null, selectedExcelCell = null;
+var activeWordTable = null, selectedExcelCell = null, selectedSlide = null;
 var inkUndoStack = [], inkRedoStack = [];
 var savedSelectionRange = null;
+var currentZoom = 1.0;
 
-// บันทึกตำแหน่งข้อความที่คลุมดำหรือเคอร์เซอร์ไว้เสมอ (แก้ปัญหาแตะ Dropdown บนแท็บเล็ตแล้วหลุด)
 document.addEventListener('selectionchange', function() {
   var sel = window.getSelection();
   if (sel && sel.rangeCount > 0) {
@@ -41,6 +41,11 @@ function switchApp(app) {
 
 function switchMode(mode) {
   currentMode = mode;
+  var btnText = document.getElementById('btn-mode-text');
+  var btnPen = document.getElementById('btn-mode-pen');
+  if (btnText) btnText.classList.toggle('active-tool', mode === 'TEXT');
+  if (btnPen) btnPen.classList.toggle('active-tool', mode === 'PEN');
+
   document.querySelectorAll('.a4-page').forEach(function(p) {
     var editables = p.querySelectorAll('[contenteditable]');
     var canvas = p.querySelector('.ink-canvas');
@@ -59,7 +64,8 @@ function selectPenTool(tool) {
   penTool = tool;
   var tools = { PEN: 'tool-pen', HIGHLIGHTER: 'tool-high', ERASER: 'tool-eraser', LINE: 'tool-line', RECT: 'tool-rect', CIRCLE: 'tool-circle' };
   Object.keys(tools).forEach(function(k) {
-    document.getElementById(tools[k]).classList.toggle('active-tool', k === tool);
+    var el = document.getElementById(tools[k]);
+    if (el) el.classList.toggle('active-tool', k === tool);
   });
 }
 
@@ -71,7 +77,7 @@ function initAllCanvases() {
     if (canvas.dataset.ready === '1') return;
     canvas.dataset.ready = '1';
 
-    var w = page.offsetWidth || 760, h = page.offsetHeight || 1050;
+    var w = page.offsetWidth || 794, h = page.offsetHeight || 1123;
     var tempImg = canvas.toDataURL();
     canvas.width = w; canvas.height = h;
     preview.width = w; preview.height = h;
@@ -86,9 +92,9 @@ function initAllCanvases() {
 
     function getPos(e) {
       var rect = canvas.getBoundingClientRect();
-      var cx = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
-      var cy = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
-      return { x: cx - rect.left, y: cy - rect.top };
+      var cx = (e.touches && e.touches.length > 0) ? e.touches[0].clientX : e.clientX;
+      var cy = (e.touches && e.touches.length > 0) ? e.touches[0].clientY : e.clientY;
+      return { x: (cx - rect.left) / currentZoom, y: (cy - rect.top) / currentZoom };
     }
 
     function onStart(e) {
@@ -96,6 +102,9 @@ function initAllCanvases() {
       var stylusType = document.getElementById('stylus-type').value;
       if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
       if (e.cancelable) e.preventDefault();
+
+      var activeToolNow = (e.buttons === 32 || e.pointerType === 'eraser') ? 'ERASER' : penTool;
+
       saveInkSnapshot(canvas);
       drawing = true;
 
@@ -105,13 +114,13 @@ function initAllCanvases() {
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       pCtx.lineCap = 'round'; pCtx.lineJoin = 'round';
 
-      if (penTool === 'ERASER') {
+      if (activeToolNow === 'ERASER') {
         ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = baseSize * 4; ctx.globalAlpha = 1.0;
         ctx.beginPath(); ctx.moveTo(startX, startY);
-      } else if (penTool === 'HIGHLIGHTER') {
+      } else if (activeToolNow === 'HIGHLIGHTER') {
         ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 18; ctx.globalAlpha = 0.35;
         ctx.beginPath(); ctx.moveTo(startX, startY);
-      } else if (penTool === 'PEN') {
+      } else if (activeToolNow === 'PEN') {
         ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = document.getElementById('pen-color').value;
         ctx.lineWidth = (e.pointerType === 'pen' && e.pressure > 0) ? baseSize * (e.pressure * 1.4) : baseSize; ctx.globalAlpha = 1.0;
         ctx.beginPath(); ctx.moveTo(startX, startY);
@@ -124,14 +133,15 @@ function initAllCanvases() {
       if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
       if (e.cancelable) e.preventDefault();
       var pos = getPos(e);
+      var activeToolNow = (e.buttons === 32 || e.pointerType === 'eraser') ? 'ERASER' : penTool;
 
-      if (penTool === 'PEN' || penTool === 'HIGHLIGHTER' || penTool === 'ERASER') {
+      if (activeToolNow === 'PEN' || activeToolNow === 'HIGHLIGHTER' || activeToolNow === 'ERASER') {
         ctx.lineTo(pos.x, pos.y); ctx.stroke();
       } else {
         pCtx.clearRect(0, 0, preview.width, preview.height);
         pCtx.strokeStyle = document.getElementById('pen-color').value;
         pCtx.lineWidth = parseFloat(document.getElementById('pen-size').value);
-        drawShape(pCtx, penTool, startX, startY, pos.x, pos.y);
+        drawShape(pCtx, activeToolNow, startX, startY, pos.x, pos.y);
       }
     }
 
@@ -151,7 +161,6 @@ function initAllCanvases() {
     canvas.addEventListener('touchstart', onStart, { passive: false }); canvas.addEventListener('touchmove', onMove, { passive: false }); canvas.addEventListener('touchend', onEnd);
   });
 }
-
 function drawShape(c, type, x1, y1, x2, y2) {
   c.beginPath();
   if (type === 'LINE') { c.moveTo(x1, y1); c.lineTo(x2, y2); }
@@ -184,15 +193,26 @@ function loadPdfDocument(event) {
             pdfCanvas.width = viewport.width; pdfCanvas.height = viewport.height;
             div.style.minHeight = viewport.height + 'px';
             page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport: viewport }).promise.then(function() {
-              initAllCanvases(); switchMode(currentMode);
+              initAllCanvases(); switchMode('PEN');
             });
           });
         })(pageNum);
       }
-      alert('✅ โหลดไฟล์ PDF สำเร็จ (' + pdf.numPages + ' หน้า)');
+      alert('✅ โหลดไฟล์ PDF สำเร็จ (' + pdf.numPages + ' หน้า) สลับเป็นโหมดปากกาอัตโนมัติแล้ว');
     });
   };
   reader.readAsArrayBuffer(file);
+}
+
+function exportPdfWithInk() {
+  switchApp('WORD');
+  setTimeout(function() {
+    if (window.AndroidBridge && window.AndroidBridge.printDocument) {
+      window.AndroidBridge.printDocument();
+    } else {
+      window.print();
+    }
+  }, 200);
 }
 
 function insertWordTable() {
@@ -295,7 +315,6 @@ function execCmd(cmd, val) {
 
   triggerAutoSave();
 }
-
 function changeLineHeight(lh) { document.querySelectorAll('.doc-body').forEach(function(el) { el.style.lineHeight = lh; }); triggerAutoSave(); }
 function changePaperStyle(styleClass) {
   document.querySelectorAll('.a4-page').forEach(function(p) {
@@ -303,6 +322,29 @@ function changePaperStyle(styleClass) {
     if (styleClass !== 'NONE') p.classList.add(styleClass);
   });
   triggerAutoSave();
+}
+
+function changePageMargin(marginClass) {
+  document.querySelectorAll('.a4-page').forEach(function(p) {
+    p.classList.remove('margin-narrow', 'margin-wide');
+    if (marginClass !== 'NORMAL') p.classList.add(marginClass);
+  });
+  triggerAutoSave();
+}
+
+function changePageOrientation(orient) {
+  document.querySelectorAll('.a4-page').forEach(function(p) {
+    p.classList.toggle('landscape', orient === 'LANDSCAPE');
+    var canvas = p.querySelector('.ink-canvas');
+    if (canvas) canvas.dataset.ready = '0';
+  });
+  initAllCanvases();
+  triggerAutoSave();
+}
+
+function changeZoom(delta) {
+  currentZoom = Math.min(1.5, Math.max(0.6, currentZoom + delta));
+  document.getElementById('word-workspace').style.transform = 'scale(' + currentZoom + ')';
 }
 
 function addNewWordPage() {
@@ -339,6 +381,17 @@ function saveAndCalcExcelCell(td, val) {
   else { td.setAttribute('data-formula', ''); td.innerText = val; }
   recalcExcelSheet(); triggerAutoSave();
 }
+function insertExcelFormulaTemplate(formula) {
+  if (!formula) return;
+  if (!selectedExcelCell) return alert('กรุณาแตะเลือกช่อง Excel ก่อนครับ');
+  fxInput.value = formula;
+  saveAndCalcExcelCell(selectedExcelCell, formula);
+}
+function excelAlignCell(align) {
+  if (!selectedExcelCell) return;
+  selectedExcelCell.style.textAlign = align;
+  triggerAutoSave();
+}
 function excelAddRow() {
   var rIdx = excelTable.rows.length, cols = excelTable.rows[0].cells.length, row = excelTable.insertRow(-1);
   var th = document.createElement('th'); th.innerText = rIdx; row.appendChild(th);
@@ -367,8 +420,11 @@ function recalcExcelSheet() {
       if (f && f.charAt(0) === '=') {
         try {
           var expr = f.substring(1)
-            .replace(/SUM\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, false); })
-            .replace(/AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, true); })
+            .replace(/SUM\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, 'SUM'); })
+            .replace(/AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, 'AVG'); })
+            .replace(/MIN\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, 'MIN'); })
+            .replace(/MAX\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, 'MAX'); })
+            .replace(/COUNT\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, 'COUNT'); })
             .replace(/[A-Z]+\d+/g, function(m) { return vals[m] !== undefined ? vals[m] : 0; });
           var res = Function('"use strict";return (' + expr + ')')();
           cell.innerText = isFinite(res) ? Number(res.toFixed(2)) : '#ERROR';
@@ -378,18 +434,51 @@ function recalcExcelSheet() {
     }
   }
 }
-function calcRange(start, end, vals, isAvg) {
-  var c1 = start.charCodeAt(0) - 64, r1 = parseInt(start.substring(1)), c2 = end.charCodeAt(0) - 64, r2 = parseInt(end.substring(1)), sum = 0, cnt = 0;
-  for (var r = r1; r <= r2; r++) { for (var c = c1; c <= c2; c++) { sum += vals[String.fromCharCode(64 + c) + r] || 0; cnt++; } }
-  return isAvg ? (cnt > 0 ? sum / cnt : 0) : sum;
+function calcRange(start, end, vals, mode) {
+  var c1 = start.charCodeAt(0) - 64, r1 = parseInt(start.substring(1)), c2 = end.charCodeAt(0) - 64, r2 = parseInt(end.substring(1));
+  var nums = [];
+  for (var r = r1; r <= r2; r++) {
+    for (var c = c1; c <= c2; c++) {
+      var v = vals[String.fromCharCode(64 + c) + r];
+      if (v !== undefined) nums.push(v);
+    }
+  }
+  if (nums.length === 0) return 0;
+  if (mode === 'SUM') return nums.reduce(function(a, b) { return a + b; }, 0);
+  if (mode === 'AVG') return nums.reduce(function(a, b) { return a + b; }, 0) / nums.length;
+  if (mode === 'MIN') return Math.min.apply(null, nums);
+  if (mode === 'MAX') return Math.max.apply(null, nums);
+  if (mode === 'COUNT') return nums.length;
+  return 0;
 }
 
+function selectSlide(el) {
+  selectedSlide = el;
+  document.querySelectorAll('.ppt-slide').forEach(function(s) { s.classList.remove('active-slide'); });
+  el.classList.add('active-slide');
+}
 function addNewSlide() {
   switchApp('PPT');
   var ppt = document.getElementById('ppt-workspace'), slide = document.createElement('div');
   slide.className = 'ppt-slide';
+  slide.setAttribute('onclick', 'selectSlide(this)');
   slide.innerHTML = '<div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">หัวข้อสไลด์ใหม่</div><div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()"><ul><li>เพิ่มรายละเอียดที่นี่</li></ul></div>';
-  ppt.appendChild(slide); triggerAutoSave();
+  ppt.appendChild(slide); selectSlide(slide); triggerAutoSave();
+}
+function deleteCurrentSlide() {
+  var slides = document.querySelectorAll('.ppt-slide');
+  if (slides.length <= 1) return alert('ต้องเหลือสไลด์ไว้อย่างน้อย 1 หน้าครับ');
+  var target = selectedSlide || slides[slides.length - 1];
+  target.remove();
+  selectedSlide = null;
+  triggerAutoSave();
+}
+function changeSlideTheme(themeClass) {
+  var target = selectedSlide || document.querySelector('.ppt-slide');
+  if (!target) return;
+  target.classList.remove('theme-dark', 'theme-modern');
+  if (themeClass !== 'NONE') target.classList.add(themeClass);
+  triggerAutoSave();
 }
 function toggleSlideshow() { switchApp('PPT'); document.body.classList.toggle('slideshow-active'); }
 
@@ -417,7 +506,7 @@ function restoreAllData(data) {
       var div = document.createElement('div'); div.className = pg.style || 'a4-page'; div.id = 'page-' + (idx + 1);
       div.innerHTML = '<div class="header-area" contenteditable="true" oninput="triggerAutoSave()">' + pg.header + '</div><div class="doc-body" contenteditable="true" oninput="triggerAutoSave()">' + pg.body + '</div><div class="footer-area" contenteditable="true" oninput="triggerAutoSave()">' + pg.footer + '</div><canvas class="pdf-bg-canvas"></canvas><canvas class="ink-canvas"></canvas><canvas class="preview-canvas"></canvas>';
       ws.appendChild(div);
-      var canvas = div.querySelector('.ink-canvas'); canvas.width = div.offsetWidth || 760; canvas.height = div.offsetHeight || 1050;
+      var canvas = div.querySelector('.ink-canvas'); canvas.width = div.offsetWidth || 794; canvas.height = div.offsetHeight || 1123;
       var img = new Image(); img.onload = function() { canvas.getContext('2d').drawImage(img, 0, 0); }; img.src = pg.ink;
     });
     initAllCanvases();
