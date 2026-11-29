@@ -4,13 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>UniOffice-OPPO Pro 2019</title>
-<script src="https://cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="mode-word">
 
-  <!-- แถบเลือกโปรแกรม + นำเข้า PDF + ส่งออก .doc/.xls + ซ่อนแถบ -->
   <div class="app-tabs">
     <div class="suite-group">
       <button type="button" class="tab-btn word active" id="tab-word" onclick="switchApp('WORD')">📘 Word / PDF</button>
@@ -32,7 +30,6 @@
     </div>
   </div>
 
-  <!-- แถบเครื่องมือแบบจัดระเบียบตามโปรแกรม -->
   <div class="ribbon" id="main-ribbon">
     <div class="ribbon-row">
       <div class="tool-group">
@@ -40,6 +37,23 @@
         <button type="button" class="tool" onclick="doRedo()">↪️ Redo</button>
       </div>
       <div class="tool-group only-word only-ppt">
+        <select class="tool" onchange="execCmd('fontName', this.value)">
+          <option value="Sarabun">1. Sarabun (สารบรรณ)</option>
+          <option value="Prompt">2. Prompt (พร้อม)</option>
+          <option value="Kanit">3. Kanit (คณิต)</option>
+          <option value="Noto Sans Thai">4. Noto Sans Thai</option>
+          <option value="Noto Serif Thai">5. Noto Serif Thai (มีหัว)</option>
+          <option value="IBM Plex Sans Thai">6. IBM Plex Sans Thai</option>
+          <option value="Anuphan">7. Anuphan (อนุพันธ์)</option>
+          <option value="Mitr">8. Mitr (มิตร)</option>
+          <option value="Athiti">9. Athiti (อทิตย์)</option>
+          <option value="Pridi">10. Pridi (ปรีดี)</option>
+          <option value="Taviraj">11. Taviraj (ทวิราช)</option>
+          <option value="Krub">12. Krub (ครับ)</option>
+          <option value="Chakra Petch">13. Chakra Petch (จักรเพชร)</option>
+          <option value="Mali">14. Mali (มะลิ - ลายมือ)</option>
+          <option value="Itim">15. Itim (ไอติม - ลายมือ)</option>
+        </select>
         <select class="tool" onchange="execCmd('fontSize', this.value)">
           <option value="3">12pt</option><option value="4">14pt</option><option value="5">18pt</option><option value="6">24pt</option>
         </select>
@@ -131,15 +145,3 @@
     </div>
 
     <div id="ppt-workspace">
-      <div class="ppt-slide">
-        <div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">หัวข้อการนำเสนอ (คลิกเพื่อแก้ไข)</div>
-        <div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()">
-          <ul><li>พิมพ์เนื้อหาสรุปสไลด์ที่นี่</li><li>กดปุ่ม <b>🖼️ แทรกรูป</b> ด้านบนเพื่อใส่รูปภาพประกอบ</li><li>กดปุ่ม <b>▶️ ฉายสไลด์เต็มจอ</b> เพื่อนำเสนอ</li></ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<script src="app.js"></script>
-</body>
-</html>
