@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>UniOffice-OPPO Ultimate 2019</title>
+<title>UniOffice-OPPO Pro 2019</title>
+<script src="https://cloudflare.com"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -12,47 +13,54 @@
     height: 100vh; width: 100vw; overflow: hidden;
   }
 
-  /* แถบเลือกโปรแกรม Word / Excel / PowerPoint + จัดการไฟล์ */
+  /* แถบเลือกโปรแกรม + ปุ่มซ่อนแถบเต็มจอ */
   .app-tabs {
     background: #f3f2f1; border-bottom: 1px solid #c8c6c4;
-    padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px;
+    padding: 5px 8px; display: flex; flex-wrap: wrap; gap: 6px;
     justify-content: space-between; align-items: center;
   }
-  .suite-group, .file-group { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .suite-group, .file-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .tab-btn {
-    border: 1px solid #c8c6c4; background: white; padding: 6px 12px;
-    border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer;
+    border: 1px solid #c8c6c4; background: white; padding: 5px 10px;
+    border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;
   }
   .tab-btn.word.active { background: #2b579a; color: white; border-color: #2b579a; }
   .tab-btn.excel.active { background: #217346; color: white; border-color: #217346; }
   .tab-btn.ppt.active { background: #b7472a; color: white; border-color: #b7472a; }
 
-  /* แถบเครื่องมือ Ribbon ปรับยืดหยุ่นตามโหมดแบ่งหน้าจอ (Split-Screen) */
+  /* แถบเครื่องมือแยกตามบริบท (ซ่อนได้เมื่อกด Focus Mode) */
   .ribbon {
     background: #faf9f8; border-bottom: 1px solid #d2d0ce;
-    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
+    padding: 5px 8px; display: flex; flex-direction: column; gap: 5px;
     user-select: none; width: 100%;
   }
-  .ribbon-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .ribbon.collapsed { display: none !important; }
+  .ribbon-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .tool-group {
-    display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    display: flex; flex-wrap: wrap; gap: 3px; align-items: center;
     padding-right: 6px; border-right: 1px solid #d2d0ce;
   }
   .tool-group:last-child { border-right: none; }
   button.tool, select.tool {
     background: white; border: 1px solid #c8c6c4; border-radius: 4px;
-    padding: 5px 8px; font-size: 12px; color: #323130;
+    padding: 4px 7px; font-size: 12px; color: #323130;
   }
   button.tool.active-tool { background: #ffe699; border-color: #d69d00; font-weight: bold; }
-  input[type="color"] { width: 28px; height: 28px; border: none; padding: 0; background: none; }
+  input[type="color"] { width: 26px; height: 26px; border: none; padding: 0; background: none; }
 
-  /* พื้นที่ทำงานหลัก */
+  /* ซ่อนกลุ่มเครื่องมือที่ไม่ตรงกับโปรแกรมที่เปิดอยู่ */
+  .only-word, .only-excel, .only-ppt { display: none; }
+  body.mode-word .only-word { display: flex; }
+  body.mode-excel .only-excel { display: flex; }
+  body.mode-ppt .only-ppt { display: flex; }
+
+  /* พื้นที่ทำงาน */
   .workspace {
     flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px;
     display: flex; flex-direction: column; align-items: center;
   }
 
-  /* --- 1. โหมด WORD (รองรับหลายหน้ากระดาษ + ลายเส้น + เลเยอร์ปากกา) --- */
+  /* --- 1. โหมด WORD & PDF ANNOTATOR --- */
   #word-workspace { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
   .a4-page {
     position: relative; width: 100%; max-width: 794px; min-height: 1050px;
@@ -60,7 +68,6 @@
     display: flex; flex-direction: column; justify-content: space-between;
     padding: 24px 28px;
   }
-  /* พื้นหลังกระดาษมีเส้น / ตารางกริด */
   .paper-ruled {
     background-image: linear-gradient(#cfd8dc 1px, transparent 1px);
     background-size: 100% 32px;
@@ -70,19 +77,31 @@
     background-size: 28px 28px;
   }
   .header-area, .footer-area {
-    border: 1px dashed #ccc; padding: 6px 10px; min-height: 32px;
-    font-size: 12px; color: #605e5c; outline: none; background: rgba(255,255,255,0.8);
+    border: 1px dashed #ccc; padding: 5px 8px; min-height: 30px;
+    font-size: 12px; color: #605e5c; outline: none; background: rgba(255,255,255,0.85); z-index: 2;
   }
   .doc-body {
-    flex: 1; margin: 14px 0; outline: none; font-size: 16px; line-height: 32px; color: #000; z-index: 1;
+    flex: 1; margin: 12px 0; outline: none; font-size: 16px; line-height: 32px; color: #000; z-index: 2;
   }
-  .doc-body img { max-width: 100%; height: auto; border: 1px dashed #2b579a; margin: 6px 0; }
+  .doc-body img { max-width: 100%; height: auto; border: 1px dashed #2b579a; margin: 4px 0; }
+  .doc-body table.word-table { width: 100%; border-collapse: collapse; margin: 8px 0; background: white; }
+  .doc-body table.word-table td { border: 1px solid #605e5c; padding: 6px 8px; min-width: 50px; height: 28px; }
+
+  /* เลเยอร์พื้นหลัง PDF และเลเยอร์ปากกา/รูปทรง */
+  .pdf-bg-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1; pointer-events: none;
+  }
   .ink-canvas {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     z-index: 10; pointer-events: none; touch-action: none;
   }
+  .preview-canvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 11; pointer-events: none;
+  }
 
-  /* --- 2. โหมด EXCEL (สเปรดชีตคำนวณเต็มจอ) --- */
+  /* --- 2. โหมด EXCEL --- */
   #excel-workspace { display: none; width: 100%; max-width: 900px; background: white; padding: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
   .formula-bar { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
   .formula-bar input { flex: 1; padding: 6px; border: 1px solid #217346; border-radius: 4px; font-size: 14px; }
@@ -91,7 +110,7 @@
   table.excel-sheet td { border: 1px solid #c8c6c4; padding: 6px 8px; min-width: 65px; height: 30px; outline: none; }
   table.excel-sheet td:focus { border: 2px solid #217346; background: #f4fbf7; }
 
-  /* --- 3. โหมด POWERPOINT (สไลด์นำเสนอ) --- */
+  /* --- 3. โหมด POWERPOINT --- */
   #ppt-workspace { display: none; width: 100%; max-width: 850px; flex-direction: column; align-items: center; gap: 14px; }
   .ppt-slide {
     width: 100%; aspect-ratio: 16 / 9; background: white;
@@ -103,7 +122,6 @@
   .ppt-content { font-size: 18px; line-height: 1.6; outline: none; flex: 1; }
   .ppt-content img { max-height: 220px; width: auto; }
 
-  /* โหมดฉายสไลด์เต็มจอ */
   .slideshow-active .app-tabs, .slideshow-active .ribbon { display: none !important; }
   .slideshow-active #ppt-workspace { max-width: 100%; justify-content: center; height: 100%; }
 
@@ -115,34 +133,39 @@
   }
 </style>
 </head>
-<body>
+<body class="mode-word">
 
-  <!-- แถบเลือกโปรแกรม 3 ระบบ + บันทึก/เปิดไฟล์ -->
+  <!-- แถบสลับโปรแกรม + นำเข้า PDF + ส่งออก .doc/.xls + ซ่อนแถบ -->
   <div class="app-tabs">
     <div class="suite-group">
-      <button type="button" class="tab-btn word active" id="tab-word" onclick="switchApp('WORD')">📘 Word</button>
+      <button type="button" class="tab-btn word active" id="tab-word" onclick="switchApp('WORD')">📘 Word / PDF</button>
       <button type="button" class="tab-btn excel" id="tab-excel" onclick="switchApp('EXCEL')">📗 Excel</button>
       <button type="button" class="tab-btn ppt" id="tab-ppt" onclick="switchApp('PPT')">📙 PowerPoint</button>
     </div>
     <div class="file-group">
-      <span id="autosave-status" style="font-size:11px; color:#217346;">💾 บันทึกอัตโนมัติแล้ว</span>
-      <button type="button" class="tool" onclick="exportFile()">💾 บันทึกไฟล์</button>
-      <button type="button" class="tool" onclick="document.getElementById('file-loader').click()">📂 เปิดไฟล์</button>
-      <button type="button" class="tool" onclick="printDoc()">🖨️ พิมพ์/PDF</button>
-      <input type="file" id="file-loader" style="display:none" accept=".unioffice,.json,.html" onchange="importFile(event)">
+      <button type="button" class="tool" onclick="document.getElementById('pdf-loader').click()">📑 เปิด PDF</button>
+      <button type="button" class="tool" onclick="exportDocFile()">📘 ส่งออก .doc</button>
+      <button type="button" class="tool" onclick="exportXlsFile()">📗 ส่งออก .xls</button>
+      <button type="button" class="tool" onclick="exportProjectFile()">💾 บันทึกงาน</button>
+      <button type="button" class="tool" onclick="document.getElementById('file-loader').click()">📂 เปิดงาน</button>
+      <button type="button" class="tool" onclick="printDoc()">🖨️ พิมพ์</button>
+      <button type="button" class="tool" id="btn-toggle-ribbon" onclick="toggleRibbon()" style="background:#ffe699; font-weight:bold;">▲ ซ่อนแถบ</button>
+      
+      <input type="file" id="pdf-loader" style="display:none" accept="application/pdf" onchange="loadPdfDocument(event)">
+      <input type="file" id="file-loader" style="display:none" accept=".unioffice,.json" onchange="importProjectFile(event)">
       <input type="file" id="img-loader" style="display:none" accept="image/*" onchange="insertImageFile(event)">
     </div>
   </div>
 
-  <!-- แถบเครื่องมือหลัก -->
-  <div class="ribbon">
-    <!-- แถว 1: จัดรูปแบบข้อความ, รูปภาพ, หัวข้อย่อย, ระยะบรรทัด -->
+  <!-- แถบเครื่องมือแบบจัดระเบียบตามโปรแกรม -->
+  <div class="ribbon" id="main-ribbon">
+    <!-- แถว 1: จัดรูปแบบข้อความ & เครื่องมือเฉพาะ Word/PPT -->
     <div class="ribbon-row">
       <div class="tool-group">
         <button type="button" class="tool" onclick="doUndo()">↩️ Undo</button>
         <button type="button" class="tool" onclick="doRedo()">↪️ Redo</button>
       </div>
-      <div class="tool-group">
+      <div class="tool-group only-word only-ppt">
         <select class="tool" onchange="execCmd('fontSize', this.value)">
           <option value="3">12pt</option>
           <option value="4">14pt</option>
@@ -155,536 +178,11 @@
         <input type="color" title="สีตัวอักษร" onchange="execCmd('foreColor', this.value)">
         <input type="color" value="#ffff00" title="สีเน้นข้อความ" onchange="execCmd('hiliteColor', this.value)">
       </div>
-      <div class="tool-group">
+      <div class="tool-group only-word only-ppt">
         <button type="button" class="tool" onclick="execCmd('insertUnorderedList')">• หัวข้อ</button>
         <button type="button" class="tool" onclick="execCmd('insertOrderedList')">1. ตัวเลข</button>
         <button type="button" class="tool" onclick="execCmd('justifyLeft')">ซ้าย</button>
         <button type="button" class="tool" onclick="execCmd('justifyCenter')">กลาง</button>
         <button type="button" class="tool" onclick="execCmd('justifyRight')">ขวา</button>
-      </div>
-      <div class="tool-group">
         <button type="button" class="tool" onclick="document.getElementById('img-loader').click()">🖼️ แทรกรูป</button>
-        <select class="tool" onchange="changeLineHeight(this.value)" title="ระยะบรรทัด">
-          <option value="24px">ระยะ 1.0</option>
-          <option value="32px" selected>ระยะ 1.5</option>
-          <option value="42px">ระยะ 2.0</option>
-        </select>
-        <select class="tool" onchange="changePaperStyle(this.value)" title="ลายกระดาษ">
-          <option value="NONE">กระดาษขาว A4</option>
-          <option value="paper-ruled">กระดาษมีเส้น</option>
-          <option value="paper-grid">ตารางกริด</option>
-        </select>
-        <button type="button" class="tool" onclick="addNewWordPage()">📄 +เพิ่มหน้า</button>
       </div>
-    </div>
-
-    <!-- แถว 2: เครื่องมือปากกา OPPO Pencil + ยางลบเฉพาะจุด + ปุ่มเฉพาะ Excel/PPT -->
-    <div class="ribbon-row">
-      <div class="tool-group">
-        <select class="tool" id="stylus-type">
-          <option value="ACTIVE_PEN" selected>OPPO Pencil (กันมือลั่น)</option>
-          <option value="UNIVERSAL">ปากกาทั่วไป / นิ้ว (iPlay 70)</option>
-        </select>
-        <button type="button" class="tool active-tool" id="tool-pen" onclick="selectPenTool('PEN')">🖊️ ปากกา</button>
-        <button type="button" class="tool" id="tool-high" onclick="selectPenTool('HIGHLIGHTER')">🖍️ ไฮไลต์โปร่งแสง</button>
-        <button type="button" class="tool" id="tool-eraser" onclick="selectPenTool('ERASER')">🧽 ยางลบเฉพาะจุด</button>
-        <input type="color" id="pen-color" value="#005a9e">
-        <select class="tool" id="pen-size">
-          <option value="2">เล็ก</option>
-          <option value="4" selected>กลาง</option>
-          <option value="12">ใหญ่</option>
-        </select>
-      </div>
-      <div class="tool-group">
-        <button type="button" class="tool" onclick="excelAddRow()">+แถวตาราง</button>
-        <button type="button" class="tool" onclick="excelAddCol()">+คอลัมน์</button>
-        <button type="button" class="tool" onclick="addNewSlide()">+เพิ่มสไลด์</button>
-        <button type="button" class="tool" onclick="toggleSlideshow()">▶️ ฉายสไลด์</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="workspace">
-    <div id="word-workspace">
-      <div class="a4-page" id="page-1">
-        <div class="header-area" contenteditable="true" oninput="triggerAutoSave()">หัวกระดาษ - UniOffice-OPPO</div>
-        <div class="doc-body" contenteditable="true" oninput="triggerAutoSave()">
-          <p>พร้อมใช้งานบน <b>OPPO Pad 5 (ped5)</b> แล้ว! กดปุ่ม <b>🖊️ ปากกา</b> ด้านบนสุดเพื่อวางสันมือเขียน หรือใช้แถบเครื่องมือพิมพ์รายงาน แทรกรูปภาพ และสร้างตารางได้เลยครับ</p>
-        </div>
-        <div class="footer-area" contenteditable="true" oninput="triggerAutoSave()">หน้า 1</div>
-        <canvas class="ink-canvas"></canvas>
-      </div>
-    </div>
-
-    <div id="excel-workspace">
-      <div class="formula-bar">
-        <b style="color:#217346;">fx</b>
-        <input type="text" id="excel-fx-input" placeholder="พิมพ์ตัวเลขหรือสูตร เช่น =SUM(A1:A3) แล้วกด Enter" onkeydown="if(event.key==='Enter') applyFxInput()">
-        <button type="button" class="tool" onclick="applyFxInput()">ตกลง</button>
-      </div>
-      <table class="excel-sheet" id="main-excel-table">
-        <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
-        <tr><th>1</th><td contenteditable="true" data-formula="">150</td><td contenteditable="true" data-formula="">250</td><td contenteditable="true" data-formula="=SUM(A1:B1)">400</td><td contenteditable="true" data-formula=""></td></tr>
-        <tr><th>2</th><td contenteditable="true" data-formula="">80</td><td contenteditable="true" data-formula="">120</td><td contenteditable="true" data-formula="=A2+B2">200</td><td contenteditable="true" data-formula=""></td></tr>
-        <tr><th>3</th><td contenteditable="true" data-formula="=SUM(A1:A2)">230</td><td contenteditable="true" data-formula="=SUM(B1:B2)">370</td><td contenteditable="true" data-formula="=SUM(C1:C2)">600</td><td contenteditable="true" data-formula=""></td></tr>
-      </table>
-    </div>
-
-    <div id="ppt-workspace">
-      <div class="ppt-slide">
-        <div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">หัวข้อการนำเสนอ (คลิกเพื่อแก้ไข)</div>
-        <div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()">
-          <ul>
-            <li>พิมพ์เนื้อหาสรุปสไลด์ที่นี่</li>
-            <li>กดปุ่ม <b>🖼️ แทรกรูป</b> ด้านบนเพื่อใส่รูปภาพประกอบ</li>
-            <li>กดปุ่ม <b>▶️ ฉายสไลด์</b> เพื่อนำเสนอเต็มหน้าจอ</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-<script>
-  var currentApp = 'WORD';
-  var currentMode = 'TEXT';
-  var penTool = 'PEN';
-  var activePage = document.getElementById('page-1');
-  var selectedExcelCell = null;
-  var inkUndoStack = [];
-  var inkRedoStack = [];
-
-  function switchApp(app) {
-    currentApp = app;
-    document.getElementById('tab-word').classList.toggle('active', app === 'WORD');
-    document.getElementById('tab-excel').classList.toggle('active', app === 'EXCEL');
-    document.getElementById('tab-ppt').classList.toggle('active', app === 'PPT');
-
-    document.getElementById('word-workspace').style.display = (app === 'WORD') ? 'flex' : 'none';
-    document.getElementById('excel-workspace').style.display = (app === 'EXCEL') ? 'block' : 'none';
-    document.getElementById('ppt-workspace').style.display = (app === 'PPT') ? 'flex' : 'none';
-    if (app === 'WORD') initAllCanvases();
-  }
-
-  function switchMode(mode) {
-    currentMode = mode;
-    var pages = document.querySelectorAll('.a4-page');
-    pages.forEach(function(p) {
-      var editables = p.querySelectorAll('[contenteditable]');
-      var canvas = p.querySelector('.ink-canvas');
-      if (mode === 'PEN') {
-        if (document.activeElement) document.activeElement.blur();
-        editables.forEach(function(el) { el.setAttribute('contenteditable', 'false'); });
-        canvas.style.pointerEvents = 'auto';
-      } else {
-        editables.forEach(function(el) { el.setAttribute('contenteditable', 'true'); });
-        canvas.style.pointerEvents = 'none';
-      }
-    });
-  }
-
-  function selectPenTool(tool) {
-    penTool = tool;
-    document.getElementById('tool-pen').classList.toggle('active-tool', tool === 'PEN');
-    document.getElementById('tool-high').classList.toggle('active-tool', tool === 'HIGHLIGHTER');
-    document.getElementById('tool-eraser').classList.toggle('active-tool', tool === 'ERASER');
-  }
-
-  function initAllCanvases() {
-    document.querySelectorAll('.a4-page').forEach(function(page) {
-      var canvas = page.querySelector('.ink-canvas');
-      if (canvas.dataset.ready === '1') return;
-      canvas.dataset.ready = '1';
-
-      var tempImg = canvas.toDataURL();
-      canvas.width = page.offsetWidth || 760;
-      canvas.height = page.offsetHeight || 1050;
-      var ctx = canvas.getContext('2d');
-      var img = new Image();
-      img.onload = function() { ctx.drawImage(img, 0, 0); };
-      img.src = tempImg;
-
-      var drawing = false;
-
-      function getPos(e) {
-        var rect = canvas.getBoundingClientRect();
-        var cx = e.touches ? e.touches.clientX : e.clientX;
-        var cy = e.touches ? e.touches.clientY : e.clientY;
-        return { x: cx - rect.left, y: cy - rect.top };
-      }
-
-      function onStart(e) {
-        if (currentMode !== 'PEN') return;
-        var stylusType = document.getElementById('stylus-type').value;
-        if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
-
-        if (e.cancelable) e.preventDefault();
-        activePage = page;
-        saveInkSnapshot(canvas);
-        drawing = true;
-
-        var pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        var baseSize = parseFloat(document.getElementById('pen-size').value);
-        if (penTool === 'ERASER') {
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.lineWidth = baseSize * 4;
-          ctx.globalAlpha = 1.0;
-        } else if (penTool === 'HIGHLIGHTER') {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.strokeStyle = '#ffeb3b';
-          ctx.lineWidth = 18;
-          ctx.globalAlpha = 0.35;
-        } else {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.strokeStyle = document.getElementById('pen-color').value;
-          ctx.lineWidth = (e.pointerType === 'pen' && e.pressure > 0) ? baseSize * (e.pressure * 1.4) : baseSize;
-          ctx.globalAlpha = 1.0;
-        }
-      }
-
-      function onMove(e) {
-        if (!drawing) return;
-        var stylusType = document.getElementById('stylus-type').value;
-        if (stylusType === 'ACTIVE_PEN' && e.pointerType && e.pointerType !== 'pen') return;
-        if (e.cancelable) e.preventDefault();
-        var pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-      }
-
-      function onEnd() {
-        if (drawing) {
-          drawing = false;
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = 1.0;
-          triggerAutoSave();
-        }
-      }
-
-      canvas.addEventListener('pointerdown', onStart);
-      canvas.addEventListener('pointermove', onMove);
-      canvas.addEventListener('pointerup', onEnd);
-      canvas.addEventListener('touchstart', onStart, { passive: false });
-      canvas.addEventListener('touchmove', onMove, { passive: false });
-      canvas.addEventListener('touchend', onEnd);
-    });
-  }
-
-  function saveInkSnapshot(canvas) {
-    inkUndoStack.push({ canvas: canvas, data: canvas.toDataURL() });
-    if (inkUndoStack.length > 25) inkUndoStack.shift();
-    inkRedoStack = [];
-  }
-
-  function doUndo() {
-    if (currentMode === 'TEXT') {
-      document.execCommand('undo', false, null);
-    } else if (inkUndoStack.length > 0) {
-      var last = inkUndoStack.pop();
-      inkRedoStack.push({ canvas: last.canvas, data: last.canvas.toDataURL() });
-      restoreCanvasData(last.canvas, last.data);
-    }
-  }
-
-  function doRedo() {
-    if (currentMode === 'TEXT') {
-      document.execCommand('redo', false, null);
-    } else if (inkRedoStack.length > 0) {
-      var next = inkRedoStack.pop();
-      inkUndoStack.push({ canvas: next.canvas, data: next.canvas.toDataURL() });
-      restoreCanvasData(next.canvas, next.data);
-    }
-  }
-
-  function restoreCanvasData(canvas, dataUrl) {
-    var ctx = canvas.getContext('2d');
-    var img = new Image();
-    img.onload = function() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
-      triggerAutoSave();
-    };
-    img.src = dataUrl;
-  }
-
-  function execCmd(cmd, val) {
-    if (currentMode === 'PEN') return;
-    document.execCommand(cmd, false, val || null);
-    triggerAutoSave();
-  }
-
-  function changeLineHeight(lh) {
-    document.querySelectorAll('.doc-body').forEach(function(el) { el.style.lineHeight = lh; });
-    triggerAutoSave();
-  }
-
-  function changePaperStyle(styleClass) {
-    document.querySelectorAll('.a4-page').forEach(function(p) {
-      p.classList.remove('paper-ruled', 'paper-grid');
-      if (styleClass !== 'NONE') p.classList.add(styleClass);
-    });
-    triggerAutoSave();
-  }
-
-  function addNewWordPage() {
-    var ws = document.getElementById('word-workspace');
-    var pageNum = ws.children.length + 1;
-    var div = document.createElement('div');
-    div.className = 'a4-page';
-    div.id = 'page-' + pageNum;
-    div.innerHTML = '<div class="header-area" contenteditable="true" oninput="triggerAutoSave()">หัวกระดาษ - หน้า ' + pageNum + '</div>' +
-      '<div class="doc-body" contenteditable="true" oninput="triggerAutoSave()"><p>พิมพ์เนื้อหาหน้า ' + pageNum + '...</p></div>' +
-      '<div class="footer-area" contenteditable="true" oninput="triggerAutoSave()">หน้า ' + pageNum + '</div>' +
-      '<canvas class="ink-canvas"></canvas>';
-    ws.appendChild(div);
-    initAllCanvases();
-    switchMode(currentMode);
-    triggerAutoSave();
-  }
-
-  function insertImageFile(event) {
-    var file = event.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var imgHTML = '<img src="' + e.target.result + '" style="width:320px;"><p><br></p>';
-      document.execCommand('insertHTML', false, imgHTML);
-      triggerAutoSave();
-    };
-    reader.readAsDataURL(file);
-  }
-
-  var excelTable = document.getElementById('main-excel-table');
-  var fxInput = document.getElementById('excel-fx-input');
-
-  excelTable.addEventListener('focusin', function(e) {
-    var td = e.target.closest('td');
-    if (!td) return;
-    selectedExcelCell = td;
-    var f = td.getAttribute('data-formula');
-    fxInput.value = f ? f : td.innerText;
-    if (f) td.innerText = f;
-  });
-
-  excelTable.addEventListener('focusout', function(e) {
-    var td = e.target.closest('td');
-    if (!td) return;
-    saveAndCalcExcelCell(td, td.innerText.trim());
-  });
-
-  function applyFxInput() {
-    if (!selectedExcelCell) return;
-    saveAndCalcExcelCell(selectedExcelCell, fxInput.value.trim());
-  }
-
-  function saveAndCalcExcelCell(td, val) {
-    if (val.charAt(0) === '=') {
-      td.setAttribute('data-formula', val.toUpperCase());
-    } else {
-      td.setAttribute('data-formula', '');
-      td.innerText = val;
-    }
-    recalcExcelSheet();
-    triggerAutoSave();
-  }
-
-  function excelAddRow() {
-    var rIdx = excelTable.rows.length;
-    var cols = excelTable.rows[0].cells.length;
-    var row = excelTable.insertRow(-1);
-    var th = document.createElement('th');
-    th.innerText = rIdx;
-    row.appendChild(th);
-    for (var i = 1; i < cols; i++) {
-      var td = row.insertCell(i);
-      td.setAttribute('contenteditable', 'true');
-      td.setAttribute('data-formula', '');
-    }
-    triggerAutoSave();
-  }
-
-  function excelAddCol() {
-    var colIdx = excelTable.rows[0].cells.length;
-    var letter = String.fromCharCode(64 + colIdx);
-    for (var i = 0; i < excelTable.rows.length; i++) {
-      if (i === 0) {
-        var th = document.createElement('th');
-        th.innerText = letter;
-        excelTable.rows[i].appendChild(th);
-      } else {
-        var td = excelTable.rows[i].insertCell(-1);
-        td.setAttribute('contenteditable', 'true');
-        td.setAttribute('data-formula', '');
-      }
-    }
-    triggerAutoSave();
-  }
-
-  function recalcExcelSheet() {
-    var vals = {};
-    for (var r = 1; r < excelTable.rows.length; r++) {
-      for (var c = 1; c < excelTable.rows[r].cells.length; c++) {
-        var cell = excelTable.rows[r].cells[c];
-        var key = String.fromCharCode(64 + c) + r;
-        if (!cell.getAttribute('data-formula')) {
-          vals[key] = parseFloat(cell.innerText) || 0;
-        }
-      }
-    }
-    for (var r = 1; r < excelTable.rows.length; r++) {
-      for (var c = 1; c < excelTable.rows[r].cells.length; c++) {
-        var cell = excelTable.rows[r].cells[c];
-        var f = cell.getAttribute('data-formula');
-        if (f && f.charAt(0) === '=') {
-          try {
-            var expr = f.substring(1)
-              .replace(/SUM\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, false); })
-              .replace(/AVERAGE\(([A-Z]+\d+):([A-Z]+\d+)\)/g, function(_, s, e) { return calcRange(s, e, vals, true); })
-              .replace(/[A-Z]+\d+/g, function(m) { return vals[m] !== undefined ? vals[m] : 0; });
-            var res = Function('"use strict";return (' + expr + ')')();
-            cell.innerText = isFinite(res) ? Number(res.toFixed(2)) : '#ERROR';
-            vals[String.fromCharCode(64 + c) + r] = parseFloat(cell.innerText) || 0;
-          } catch (err) { cell.innerText = '#ERROR'; }
-        }
-      }
-    }
-  }
-
-  function calcRange(start, end, vals, isAvg) {
-    var c1 = start.charCodeAt(0) - 64, r1 = parseInt(start.substring(1));
-    var c2 = end.charCodeAt(0) - 64, r2 = parseInt(end.substring(1));
-    var sum = 0, cnt = 0;
-    for (var r = r1; r <= r2; r++) {
-      for (var c = c1; c <= c2; c++) {
-        sum += vals[String.fromCharCode(64 + c) + r] || 0;
-        cnt++;
-      }
-    }
-    return isAvg ? (cnt > 0 ? sum / cnt : 0) : sum;
-  }
-
-  function addNewSlide() {
-    switchApp('PPT');
-    var ppt = document.getElementById('ppt-workspace');
-    var slide = document.createElement('div');
-    slide.className = 'ppt-slide';
-    slide.innerHTML = '<div class="ppt-title" contenteditable="true" oninput="triggerAutoSave()">หัวข้อสไลด์ใหม่</div>' +
-      '<div class="ppt-content" contenteditable="true" oninput="triggerAutoSave()"><ul><li>เพิ่มรายละเอียดที่นี่</li></ul></div>';
-    ppt.appendChild(slide);
-    triggerAutoSave();
-  }
-
-  function toggleSlideshow() {
-    switchApp('PPT');
-    document.body.classList.toggle('slideshow-active');
-  }
-
-  var saveTimer = null;
-  function triggerAutoSave() {
-    document.getElementById('autosave-status').innerText = '⏳ กำลังบันทึก...';
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(function() {
-      var data = collectAllData();
-      localStorage.setItem('UNIOFFICE_AUTOSAVE', JSON.stringify(data));
-      document.getElementById('autosave-status').innerText = '💾 บันทึกอัตโนมัติแล้ว';
-    }, 800);
-  }
-
-  function collectAllData() {
-    var pagesData = [];
-    document.querySelectorAll('.a4-page').forEach(function(p) {
-      pagesData.push({
-        header: p.querySelector('.header-area').innerHTML,
-        body: p.querySelector('.doc-body').innerHTML,
-        footer: p.querySelector('.footer-area').innerHTML,
-        ink: p.querySelector('.ink-canvas').toDataURL(),
-        style: p.className
-      });
-    });
-    return {
-      wordPages: pagesData,
-      excelHTML: document.getElementById('main-excel-table').innerHTML,
-      pptHTML: document.getElementById('ppt-workspace').innerHTML
-    };
-  }
-
-  function restoreAllData(data) {
-    if (!data) return;
-    if (data.wordPages && data.wordPages.length > 0) {
-      var ws = document.getElementById('word-workspace');
-      ws.innerHTML = '';
-      data.wordPages.forEach(function(pg, idx) {
-        var div = document.createElement('div');
-        div.className = pg.style || 'a4-page';
-        div.id = 'page-' + (idx + 1);
-        div.innerHTML = '<div class="header-area" contenteditable="true" oninput="triggerAutoSave()">' + pg.header + '</div>' +
-          '<div class="doc-body" contenteditable="true" oninput="triggerAutoSave()">' + pg.body + '</div>' +
-          '<div class="footer-area" contenteditable="true" oninput="triggerAutoSave()">' + pg.footer + '</div>' +
-          '<canvas class="ink-canvas"></canvas>';
-        ws.appendChild(div);
-        var canvas = div.querySelector('.ink-canvas');
-        canvas.width = div.offsetWidth || 760;
-        canvas.height = div.offsetHeight || 1050;
-        var ctx = canvas.getContext('2d');
-        var img = new Image();
-        img.onload = function() { ctx.drawImage(img, 0, 0); };
-        img.src = pg.ink;
-      });
-      initAllCanvases();
-    }
-    if (data.excelHTML) document.getElementById('main-excel-table').innerHTML = data.excelHTML;
-    if (data.pptHTML) document.getElementById('ppt-workspace').innerHTML = data.pptHTML;
-  }
-
-  function exportFile() {
-    var jsonStr = JSON.stringify(collectAllData());
-    if (window.AndroidBridge && window.AndroidBridge.saveToFile) {
-      window.AndroidBridge.saveToFile(jsonStr);
-    } else {
-      var blob = new Blob([jsonStr], { type: 'application/json' });
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'UniOffice_Work.unioffice';
-      a.click();
-    }
-  }
-
-  function importFile(event) {
-    var file = event.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        var data = JSON.parse(e.target.result);
-        restoreAllData(data);
-        triggerAutoSave();
-        alert('✅ เปิดไฟล์สำเร็จเรียบร้อย');
-      } catch (err) {
-        alert('❌ รูปแบบไฟล์ไม่ถูกต้อง');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  function printDoc() {
-    if (window.AndroidBridge) {
-      window.AndroidBridge.printDocument();
-    } else {
-      window.print();
-    }
-  }
-
-  window.addEventListener('load', function() {
-    var saved = localStorage.getItem('UNIOFFICE_AUTOSAVE');
-    if (saved) {
-      try { restoreAllData(JSON.parse(saved)); } catch (e) {}
-    }
-    initAllCanvases();
-  });
-</script>
-</body>
-</html>
