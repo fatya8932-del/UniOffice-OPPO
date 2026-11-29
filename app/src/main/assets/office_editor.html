@@ -38,7 +38,7 @@
         <button type="button" class="tool" onclick="doRedo()">↪️ Redo</button>
       </div>
       <div class="tool-group only-word only-ppt">
-        <select class="tool" id="font-family-select" onchange="execCmd('fontName', this.value)">
+        <select class="tool" id="font-family-select" onchange="changeFontDirect(this.value)"
           <option value="Sarabun">1. Sarabun (สารบรรณ)</option>
           <option value="Prompt">2. Prompt (พร้อม)</option>
           <option value="Kanit">3. Kanit (คณิต)</option>
@@ -190,6 +190,26 @@
       </div>
     </div>
   </div>
+  <script>
+    function changeFontDirect(fontName) {
+      if (!fontName) return;
+      document.execCommand('styleWithCSS', false, true);
+      var sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
+        document.execCommand('fontName', false, fontName);
+      } else {
+        var fontCss = "'" + fontName + "', sans-serif";
+        document.querySelectorAll('.doc-body, .header-area, .footer-area, .ppt-title, .ppt-content').forEach(function(el) {
+          el.style.fontFamily = fontCss;
+          el.querySelectorAll('*').forEach(function(child) {
+            child.style.fontFamily = fontCss;
+          });
+        });
+        document.execCommand('fontName', false, fontName);
+      }
+      if (typeof triggerAutoSave === 'function') triggerAutoSave();
+    }
+  </script>
 
   <script src="app.js"></script>
 </body>
