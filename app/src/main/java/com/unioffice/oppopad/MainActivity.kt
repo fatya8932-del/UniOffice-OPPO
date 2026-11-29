@@ -27,11 +27,9 @@ class MainActivity : AppCompatActivity() {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.allowFileAccess = true
-        settings.useWideViewPort = true
-        settings.loadWithOverviewMode = true
-        settings.setSupportZoom(true)
-        settings.builtInZoomControls = true
-        settings.displayZoomControls = false
+        settings.useWideViewPort = false
+        settings.loadWithOverviewMode = false
+        settings.setSupportZoom(false)
 
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
