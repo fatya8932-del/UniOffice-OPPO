@@ -1,14 +1,19 @@
 package com.unioffice.oppopad
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -16,7 +21,12 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,12 +34,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnTextMode: Button
     private lateinit var btnPenMode: Button
     private lateinit var statusText: TextView
+    private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // โครงสร้างหลักแนวตั้ง
         val rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = ViewGroup.LayoutParams(
@@ -37,49 +47,47 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
             setBackgroundColor(Color.parseColor("#2B579A"))
-            fitsSystemWindows = true // ป้องกันแถบสถานะด้านบนบังปุ่ม!
+            fitsSystemWindows = true
         }
 
-        // แถบควบคุม Native Android ด้านบนสุด (กดติด 100% ไม่พึ่ง HTML)
+        // แถบควบคุมหลักด้านบนสุด (Native Android กดติด 100%)
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(24, 16, 24, 16)
+            setPadding(20, 12, 20, 12)
             setBackgroundColor(Color.parseColor("#2B579A"))
         }
 
         statusText = TextView(this).apply {
-            text = "⌨️ โหมด: พิมพ์ข้อความ"
+            text = "⌨️ โหมดพิมพ์ (OPPO Pad 5)"
             setTextColor(Color.WHITE)
-            textSize = 16f
+            textSize = 15f
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
 
         btnTextMode = Button(this).apply {
             text = "⌨️ พิมพ์"
-            textSize = 15f
-            setBackgroundColor(Color.parseColor("#FFC000")) // สีเหลืองเริ่มต้น
+            textSize = 14f
+            setBackgroundColor(Color.parseColor("#FFC000"))
             setTextColor(Color.BLACK)
         }
 
         btnPenMode = Button(this).apply {
             text = "🖊️ ปากกา"
-            textSize = 15f
+            textSize = 14f
             setBackgroundColor(Color.parseColor("#1E3F72"))
             setTextColor(Color.WHITE)
         }
 
-        // ใส่ระยะห่างระหว่าง 2 ปุ่ม
         val btnParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(12, 0, 0, 0) }
+        ).apply { setMargins(10, 0, 0, 0) }
 
         topBar.addView(statusText)
         topBar.addView(btnTextMode, btnParams)
         topBar.addView(btnPenMode, btnParams)
 
-        // สร้าง WebView ด้านล่างแถบปุ่ม
         webView = WebView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -94,18 +102,33 @@ class MainActivity : AppCompatActivity() {
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         settings.allowFileAccess = true
+        settings.allowContentAccess = true
 
         webView.webViewClient = WebViewClient()
-        webView.webChromeClient = WebChromeClient()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                fileUploadCallback?.onReceiveValue(null)
+                fileUploadCallback = filePathCallback
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = "*/*"
+                }
+                startActivityForResult(Intent.createChooser(intent, "เลือกไฟล์รูปภาพหรือเอกสาร"), 1001)
+                return true
+            }
+        }
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
-        // ตั้งค่าการกดปุ่ม Native สลับโหมดทันที!
         btnTextMode.setOnClickListener {
             btnTextMode.setBackgroundColor(Color.parseColor("#FFC000"))
             btnTextMode.setTextColor(Color.BLACK)
             btnPenMode.setBackgroundColor(Color.parseColor("#1E3F72"))
             btnPenMode.setTextColor(Color.WHITE)
-            statusText.text = "⌨️ โหมด: พิมพ์ข้อความ"
+            statusText.text = "⌨️ โหมดพิมพ์ (OPPO Pad 5)"
             webView.evaluateJavascript("switchMode('TEXT');", null)
         }
 
@@ -114,7 +137,7 @@ class MainActivity : AppCompatActivity() {
             btnPenMode.setTextColor(Color.BLACK)
             btnTextMode.setBackgroundColor(Color.parseColor("#1E3F72"))
             btnTextMode.setTextColor(Color.WHITE)
-            statusText.text = "🖊️ โหมด: ปากกา (พร้อมเขียน)"
+            statusText.text = "🖊️ โหมดปากกา (กันมือลั่น)"
             webView.evaluateJavascript("switchMode('PEN');", null)
         }
 
@@ -125,6 +148,20 @@ class MainActivity : AppCompatActivity() {
         webView.loadUrl("file:///android_asset/office_editor.html")
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 1001) {
+            val result = if (resultCode == Activity.RESULT_OK && data?.data != null) {
+                arrayOf(data.data!!)
+            } else {
+                null
+            }
+            fileUploadCallback?.onReceiveValue(result)
+            fileUploadCallback = null
+        }
+    }
+
     inner class AndroidBridge {
         @JavascriptInterface
         fun printDocument() {
@@ -132,6 +169,22 @@ class MainActivity : AppCompatActivity() {
                 val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
                 val printAdapter = webView.createPrintDocumentAdapter("UniOffice_Document")
                 printManager.print("UniOffice Print", printAdapter, PrintAttributes.Builder().build())
+            }
+        }
+
+        @JavascriptInterface
+        fun saveToFile(jsonContent: String) {
+            runOnUiThread {
+                try {
+                    val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+                    val fileName = "UniOffice_$timeStamp.unioffice"
+                    val dir = getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: filesDir
+                    val file = File(dir, fileName)
+                    file.writeText(jsonContent)
+                    Toast.makeText(this@MainActivity, "✅ บันทึกไฟล์สำเร็จ: $fileName", Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    Toast.makeText(this@MainActivity, "❌ บันทึกไม่สำเร็จ: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
